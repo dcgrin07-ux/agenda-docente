@@ -867,6 +867,7 @@
                         <span>👥 Alumnos: <strong>${totalAlumnos}</strong></span>
                         <span>📅 Clases dadas: <strong>${totalClases}</strong></span>
                     </div>
+                    <button class="btn btn-primary" style="margin:12px 0 0;padding:10px 14px" onclick="event.stopPropagation(); generarInformeCurso('${c.id}')">📄 Informe para suplente</button>
                 </div>
             `;
         });
@@ -1789,6 +1790,76 @@
             </div>
         `;
         container.innerHTML = html;
+    }
+
+    function generarInformeCurso(courseId = activeCourseId) {
+        const curso = db.courses.find(x => x.id === courseId);
+        if (!curso) { alert('No se encontró el curso para generar el informe.'); return; }
+        const htmlText = value => escaparHTML(value || '');
+        const classes = [...(curso.classes || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const periodType = curso.periodType === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
+        const periodCount = periodType === 'cuatrimestral' ? 2 : 3;
+        const periodName = periodType === 'cuatrimestral' ? 'cuatrimestre' : 'trimestre';
+        const statusLabels = Object.fromEntries(estadosEntrega.map(([key, label]) => [key, label]));
+
+        const classHtml = classes.length ? classes.map((cl, index) => {
+            const records = Object.values(cl.records || {});
+            const present = records.filter(r => r.present).length;
+            const absent = records.filter(r => !r.present).length;
+            const missing = Math.max(0, (curso.students || []).length - records.length);
+            const fields = [
+                ['Contenidos desarrollados', cl.contents], ['Objetivos', cl.objectives],
+                ['Actividades', cl.activities], ['Recursos', cl.resources],
+                ['Tareas y trabajos solicitados', cl.assignments], ['Observaciones', cl.notes]
+            ].filter(([, value]) => value && String(value).trim());
+            return `<article class="entry">
+                <h3>Clase ${index + 1} · ${htmlText(cl.date || 'Fecha sin registrar')}</h3>
+                <p class="attendance-line">Asistencia registrada: ${present} presentes · ${absent} ausentes${missing ? ` · ${missing} sin registro` : ''}</p>
+                ${fields.length ? fields.map(([label, value]) => `<p><strong>${label}:</strong><br>${htmlText(value).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="muted">Sin registro pedagógico para esta clase.</p>'}
+            </article>`;
+        }).join('') : '<p class="muted">No hay clases registradas para este curso.</p>';
+
+        const studentsHtml = (curso.students || []).length ? curso.students.map(student => {
+            const stats = calcularStatsAlumno(curso, student.id);
+            const totalRegistros = stats.presentes + stats.ausentes;
+            const trabajos = (curso.assignments || []).filter(w => alumnosAsignadosTrabajo(curso, w).some(s => s.id === student.id));
+            const workHtml = trabajos.length ? trabajos.map(work => {
+                const delivery = work.deliveries?.[student.id] || {};
+                const status = statusLabels[delivery.status] || 'Pendiente';
+                const extra = [
+                    delivery.grade ? `<span><strong>Calificación:</strong> ${htmlText(delivery.grade)}</span>` : '',
+                    delivery.teacherNote ? `<span><strong>Devolución:</strong> ${htmlText(delivery.teacherNote).replace(/\n/g, '<br>')}</span>` : '',
+                    delivery.notes ? `<span><strong>Observación de entrega:</strong> ${htmlText(delivery.notes).replace(/\n/g, '<br>')}</span>` : ''
+                ].filter(Boolean).join('<br>');
+                return `<li><strong>${htmlText(work.title)}</strong> — ${status}${work.dueDate ? ` (entrega: ${htmlText(work.dueDate)})` : ''}${extra ? `<br>${extra}` : ''}</li>`;
+            }).join('') : '<li class="muted">Sin trabajos asignados registrados.</li>';
+            const periodGrades = student.periodGrades || {};
+            const periodHtml = Array.from({ length: periodCount }, (_, i) => {
+                const key = `${periodType}-${i + 1}`;
+                const ordinal = i === 0 ? '1.er' : `${i + 1}.°`;
+                return `<span><strong>${ordinal} ${periodName}:</strong> ${htmlText(periodGrades[key] || 'Sin calificación registrada')}</span>`;
+            }).join(' · ');
+            return `<article class="student-entry">
+                <h3>${htmlText(student.name)}</h3>
+                <div class="metrics">
+                    <span><strong>Asistencia:</strong> ${stats.asistenciaPct}% (${stats.presentes}/${totalRegistros} registros)</span>
+                    <span><strong>Participación promedio:</strong> ${htmlText(stats.partPromedio || 'Sin datos')}</span>
+                    <span><strong>Indicador cargado:</strong> ${htmlText(student.performance ?? 'Sin dato')}/10</span>
+                </div>
+                <p><strong>Calificaciones intermedias (${periodType}):</strong> ${periodHtml}</p>
+                <p><strong>Observaciones del alumno:</strong> ${student.obs ? htmlText(student.obs).replace(/\n/g, '<br>') : '<span class="muted">Sin observaciones registradas.</span>'}</p>
+                <p><strong>Trabajos y entregas:</strong></p><ul>${workHtml}</ul>
+            </article>`;
+        }).join('') : '<p class="muted">No hay alumnos registrados en este curso.</p>';
+
+        const report = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe para suplente — ${htmlText(curso.name)}</title><style>
+            *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;line-height:1.5;margin:0;background:#eef4f8}.sheet{max-width:900px;margin:24px auto;background:#fff;padding:38px;box-shadow:0 8px 28px rgba(15,23,42,.12)}header{border-bottom:3px solid #0284c7;padding-bottom:18px;margin-bottom:24px}h1{font-size:26px;color:#0f3f61;margin:0 0 6px}h2{font-size:19px;color:#075985;margin:28px 0 12px}h3{font-size:16px;margin:0 0 8px;color:#0f3f61}.meta,.muted{color:#526579}.meta{font-size:14px}.entry,.student-entry{border:1px solid #d8e2eb;border-radius:10px;padding:16px;margin:12px 0;break-inside:avoid}.entry p,.student-entry p{margin:8px 0}.attendance-line{font-size:13px;color:#526579}.metrics{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;font-size:14px}.student-entry ul{margin:6px 0;padding-left:22px}.student-entry li{margin:6px 0}.report-actions{max-width:900px;margin:16px auto;text-align:right}.report-actions button{border:0;border-radius:14px;padding:12px 18px;background:#0284c7;color:#fff;font-size:15px;font-weight:700;cursor:pointer}.notice{font-size:12px;color:#64748b;margin-top:20px}.nexus{font-weight:700;color:#0369a1;font-size:12px;letter-spacing:.12em}@media(max-width:600px){.sheet{margin:0;padding:22px 16px}.report-actions{margin:12px}.metrics{display:grid;gap:6px}}@media print{body{background:#fff}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.report-actions{display:none}.entry,.student-entry{break-inside:avoid}h2,h3{break-after:avoid}}
+            </style></head><body><div class="report-actions"><button onclick="window.print()">Imprimir o guardar como PDF</button></div><main class="sheet"><header><div class="nexus">NEXUS DIGITAL · AGENDA DOCENTE</div><h1>Informe para docente suplente</h1><div class="meta"><strong>Curso:</strong> ${htmlText(curso.name)} · ${htmlText(curso.year)} ${curso.division ? `“${htmlText(curso.division)}”` : ''}<br><strong>Materia:</strong> ${htmlText(curso.subject || 'Sin dato')} · <strong>Turno:</strong> ${htmlText(curso.shift || 'Sin dato')}<br><strong>Alumnos:</strong> ${(curso.students || []).length} · <strong>Clases registradas:</strong> ${classes.length}<br><strong>Períodos:</strong> ${periodType}<br><strong>Generado:</strong> ${new Date().toLocaleString('es-AR')}</div></header><p>Resumen elaborado únicamente a partir de los datos guardados en este curso. Los campos sin información aparecen señalados; no se agregan interpretaciones.</p><h2>Temas y registros por clase</h2>${classHtml}<h2>Desempeño y seguimiento individual</h2>${studentsHtml}<p class="notice">Documento generado desde Agenda Docente. Revisá la información antes de compartirla.</p></main><div class="report-actions"><button onclick="window.print()">Imprimir o guardar como PDF</button></div></body></html>`;
+        const reportWindow = window.open('', '_blank');
+        if (!reportWindow) { alert('El navegador bloqueó la ventana del informe. Permití ventanas emergentes para esta app y volvé a intentarlo.'); return; }
+        reportWindow.document.open();
+        reportWindow.document.write(report);
+        reportWindow.document.close();
     }
 
     function exportarCSV() {
