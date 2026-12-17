@@ -1,31 +1,25 @@
 # Agenda Docente
 
-Aplicación web progresiva para la organización docente y el seguimiento académico.
+Aplicación web progresiva para organizar cursos, clases y el seguimiento académico cotidiano.
 
-## Principios del proyecto
+## Incluido en esta versión
 
-- Conservar la estética oscura, la paleta y los patrones de interacción del Cuaderno Docente Digital original.
-- Mantener HTML, CSS y JavaScript sin dependencias innecesarias.
-- Priorizar el uso móvil y tablet, con funcionamiento local sin conexión.
-- Guardar los datos escolares en el dispositivo mediante LocalStorage. No subir datos de estudiantes al repositorio.
-- Mantener importación y exportación de respaldos JSON y compatibilidad con respaldos anteriores.
+- Administración local de cursos y alumnos, fichas individuales, historial y papelera.
+- Asistencia y participación por clase, con borradores recuperables.
+- Registro pedagógico de contenidos, objetivos, actividades, recursos, tareas y observaciones.
+- Trabajos prácticos y actividades con asignación a todo el curso o a alumnos seleccionados.
+- Seguimiento de entregas, calificación y devolución descriptiva por alumno.
+- Calificaciones intermedias alfabéticas por trimestre o cuatrimestre, configurables por curso.
+- Respaldo e importación JSON, exportación CSV y almacenamiento local.
+- Manifest, iconos y Service Worker para instalación y uso offline desde un origen seguro.
+- Fondo visual azul y diseño adaptable a teléfono, tablet y computadora.
 
-## Módulos previstos
+## Uso y datos
 
-- Cursos y alumnos.
-- Asistencia y participación por clase.
-- Registro de clase: tema, contenidos, actividades, observaciones y enlaces a materiales.
-- Trabajos prácticos y evaluaciones: entregas, pendientes, notas y recuperatorios.
-- Seguimiento por períodos trimestrales o cuatrimestrales, configurable por curso.
-- Nomencladores alfabéticos configurables por el docente, con conservación histórica de las categorías usadas.
-- Calificaciones numéricas, informes intermedios y calificación final.
-- Fichas individuales e informes integrales imprimibles/exportables.
-- Papelera, respaldos JSON y exportación CSV.
+La aplicación guarda los datos académicos en LocalStorage del dispositivo. Los datos de alumnos, cursos y calificaciones no deben subirse a GitHub. El repositorio contiene solo código y recursos gráficos.
 
-## Seguridad y privacidad
+Para instalarla como PWA y activar el modo offline, publicá la carpeta mediante HTTPS o servila desde `localhost`. Los navegadores no permiten Service Workers al abrir `index.html` con `file://`.
 
-Los datos de alumnos, cursos y calificaciones son locales al dispositivo. No deben incorporarse al repositorio ni a los commits. Este repositorio contiene únicamente el código fuente y recursos gráficos de la aplicación.
+## Próximas etapas
 
-## Estado
-
-Repositorio inicializado. La implementación se realizará de forma incremental, preservando las funciones existentes y verificando la compatibilidad con los respaldos previos.
+Quedan para etapas posteriores el módulo de evaluaciones y recuperatorios, períodos configurables con informes, nomencladores avanzados, documentos Word/PDF/Google Docs, generación asistida de informes y acceso multiusuario/suplentes.

@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./agenda-docente-icon-192.png">
+    <link rel="apple-touch-icon" href="./agenda-docente-icon-192.png">
+    <title>Cuaderno Docente Digital</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #090d16;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --purple: #a855f7;
+            --orange: #f97316;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0.12)), url("./fondo-paz.jpg");
+            background-position: center center;
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding-bottom: 90px;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.90);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            color: var(--accent);
+            line-height: 1.25;
+        }
+        .header-inner { max-width: 1100px; margin: 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .nexus-brand { display:flex; align-items:center; gap:7px; flex:0 0 auto; color:#eaf8ff; text-decoration:none; }
+        .nexus-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:11px; color:white; font-weight:900; font-size:1.15rem; background:linear-gradient(145deg,#38bdf8,#2563eb 62%,#7c3aed); box-shadow:0 3px 12px rgba(14,165,233,.35); }
+        .nexus-wordmark { display:flex; flex-direction:column; line-height:1; text-align:left; letter-spacing:.07em; }
+        .nexus-wordmark strong { font-size:.72rem; }
+        .nexus-wordmark small { margin-top:3px; font-size:.54rem; letter-spacing:.18em; color:#a8cce2; }
+        .class-session-help { display:inline-block; padding:7px 10px; border-radius:12px; color:#f1f5f9; background:rgba(15,23,42,.76); box-shadow:0 2px 10px rgba(2,6,23,.18); }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .card {
+            background-color: rgba(30, 41, 59, 0.91);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            min-height: 46px;
+            box-shadow: 0 3px 10px rgba(2, 6, 23, .16);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--accent); color: #0f172a; }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-success { background-color: var(--green); color: #0f172a; }
+        .btn-danger { background-color: var(--red); color: white; }
+        .btn-secondary { background-color: var(--border); color: var(--text-main); }
+        .btn-warning { background-color: var(--yellow); color: #0f172a; }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            margin-top: 10px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 16px;
+            margin-bottom: 8px;
+            color-scheme: dark;
+        }
+        input[type="date"] { color-scheme: dark; accent-color: var(--accent); }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: brightness(0) invert(1) !important; opacity: 1; cursor:pointer; }
+        input::placeholder, textarea::placeholder { color:#a7b2c2; opacity:1; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(9, 13, 22, 0.94);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 1000;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-align: center;
+            cursor: pointer;
+            flex: 1;
+        }
+        .nav-item.active { color: var(--accent); }
+        .nav-item span { display: block; font-size: 1.3rem; margin-bottom: 2px; }
+
+        .class-row {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .class-row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .student-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .attendance-toggle {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .attendance-present { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid var(--green); }
+        .attendance-absent { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+        
+        .participation-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .part-btn {
+            flex: 1;
+            padding: 8px 2px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .part-btn.selected {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.25);
+            color: var(--accent);
+        }
+        .part-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 14px;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .flex-apart {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .text-muted { color: #d1dbe8; font-size: 0.85rem; }
+        label { color:#d5dfec; }
+        .attendance-toggle, .part-btn { border-radius:12px; }
+        .badge { border-radius:999px; }
+        details > summary { cursor:pointer; min-height:40px; padding:8px 0; }
+        @media (max-width: 600px) {
+            body { padding-bottom:calc(86px + env(safe-area-inset-bottom)); background-attachment:scroll; }
+            header { padding:10px 12px; }
+            header h1 { font-size:1.02rem; }
+            .nexus-mark { width:30px; height:30px; border-radius:10px; }
+            .nexus-wordmark strong { font-size:.66rem; }
+            .nexus-wordmark small { font-size:.5rem; }
+            .container { padding:12px; }
+            .card { padding:14px; border-radius:16px; }
+            .btn-group { flex-wrap:wrap; }
+            .btn-group .btn { flex:1 1 45%; min-width:135px; }
+            #view-class-session > .flex-apart { flex-direction:column; align-items:stretch !important; gap:8px; }
+            #view-class-session #class-date-input { width:100% !important; min-height:48px; }
+            #view-class-session h2 { font-size:1.3rem; }
+            .class-session-help { display:block; line-height:1.45; }
+            .class-row-header { gap:8px; align-items:flex-start; }
+            .student-name { min-width:0; overflow-wrap:anywhere; }
+            .attendance-toggle { min-height:42px; flex:0 0 auto; }
+            .participation-selector { flex-wrap:wrap; gap:6px; }
+            .part-btn { flex:1 1 16%; min-width:46px; min-height:42px; white-space:normal; }
+            .bottom-nav { padding:8px 0 calc(8px + env(safe-area-inset-bottom)); }
+            .modal { padding:12px; }
+            .modal-content { padding:16px; max-height:calc(100dvh - 24px); border-radius:18px; }
+            .flex-apart { gap:8px; }
+        }
+        @media (max-width: 380px) {
+            .header-inner { gap:7px; }
+            header h1 { font-size:.91rem; }
+            .nexus-wordmark small { display:none; }
+            .nexus-brand { gap:5px; }
+            #view-courses > .flex-apart { align-items:flex-start; }
+            #view-courses > .flex-apart h2 { font-size:1.2rem; }
+        }
+        @media (max-width: 420px) {
+            .nexus-wordmark { display:none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1 id="app-header-title">📚 Cuaderno Docente Digital</h1>
+        <div class="nexus-brand" aria-label="Nexus Digital">
+            <span class="nexus-mark" aria-hidden="true">N</span>
+            <span class="nexus-wordmark"><strong>NEXUS</strong><small>DIGITAL</small></span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ================= VISTA: CURSOS ================= -->
+    <div id="view-courses" class="section active">
+        <div class="flex-apart" style="margin-bottom: 15px;">
+            <h2>Mis Cursos</h2>
+            <button class="btn btn-primary" style="width: auto; padding: 10px 16px; margin:0;" onclick="abrirModalCurso()">+ Nuevo Curso</button>
+        </div>
+        
+        <div id="courses-list"></div>
+
+        <div style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 15px;">
+            <h3>🛠️ Respaldo y Sincronización</h3>
+            <div id="texto-ultimo-respaldo" class="text-muted" style="margin: 8px 0;">Último respaldo generado:<br>Ninguno registrado</div>
+            <div class="btn-group" style="margin-top: 10px;">
+                <button class="btn btn-secondary" onclick="generarRespaldoJSON()">📥 Exportar Respaldo</button>
+                <button class="btn btn-secondary" onclick="exportarCSV()">📊 Exportar CSV</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">📤 Importar Respaldo</button>
+                <input type="file" id="import-file" style="display:none" accept=".json" onchange="manejarSeleccionArchivoRespaldo(event)">
+            </div>
+            <div class="btn-group" style="margin-top: 5px;">
+                <button class="btn btn-primary" onclick="sincronizarGoogleDrive('subir')">☁️ Subir (Drive)</button>
+                <button class="btn btn-primary" onclick="sincronizarGoogleDrive('descargar')">☁️ Descargar (Drive)</button>
+            </div>
+            <button class="btn btn-danger" style="margin-top: 10px;" onclick="verPapelera()">🗑️ Papelera de Reciclaje</button>
+        </div>
+    </div>
+
+    <!-- ================= VISTA: DETALLE DE CURSO ================= -->
+    <div id="view-course-detail" class="section">
+        <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; margin-bottom: 12px;" onclick="irA('view-courses')">⬅ Volver a Cursos</button>
+        
+        <div class="card" style="border-left: 4px solid var(--accent);">
+            <h2 id="detail-course-title">Curso</h2>
+            <p id="detail-course-subtitle" class="text-muted"></p>
+            <p id="detail-course-obs" style="margin-top: 6px; font-size: 0.9rem;"></p>
+            <div class="btn-group" style="margin-top: 12px;">
+                <button class="btn btn-success" onclick="iniciarNuevaClase()">📝 Tomar Asistencia (Nueva Clase)</button>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="editarCursoActual()">✏️ Editar Curso</button>
+                <button class="btn btn-danger" onclick="duplicarCursoActual()">📋 Duplicar</button>
+                <button class="btn btn-danger" onclick="eliminarCursoActual()">🗑️ Eliminar</button>
+            </div>
+        </div>
+
+        <div id="course-tabs-nav" style="display: flex; flex-wrap:wrap; gap: 8px; margin-bottom: 15px;">
+            <button class="btn btn-secondary" id="tab-btn-alumnos" onclick="cambiarTabCurso('alumnos')" style="flex:1 1 40%;width:auto;margin:0;">👥 Alumnos</button>
+            <button class="btn btn-secondary" id="tab-btn-clases" onclick="cambiarTabCurso('clases')" style="flex:1 1 40%;width:auto;margin:0;">📅 Clases</button>
+            <button class="btn btn-secondary" id="tab-btn-trabajos" onclick="cambiarTabCurso('trabajos')" style="flex:1 1 40%;width:auto;margin:0;">📚 Trabajos</button>
+            <button class="btn btn-secondary" id="tab-btn-stats" onclick="cambiarTabCurso('stats')" style="flex:1 1 40%;width:auto;margin:0;">📊 Estadísticas</button>
+        </div>
+
+        <!-- CONTENIDO PESTAÑA ALUMNOS -->
+        <div id="tab-alumnos" class="course-tab-content">
+            <div class="flex-apart" style="margin-bottom: 10px;">
+                <h3>Lista de Alumnos</h3>
+                <button class="btn btn-primary" style="width: auto; padding: 8px 12px; margin:0;" onclick="abrirModalAlumno()">+ Agregar Alumno</button>
+            </div>
+            <input type="text" id="search-student" placeholder="🔍 Buscar alumno..." oninput="filtrarAlumnos()">
+            <div id="students-list"></div>
+        </div>
+
+        <!-- CONTENIDO PESTAÑA CLASES -->
+        <div id="tab-clases" class="course-tab-content" style="display:none;">
+            <h3>Clases Registradas</h3>
+            <div id="classes-list"></div>
+        </div>
+
+        <div id="tab-trabajos" class="course-tab-content" style="display:none;">
+            <div class="flex-apart" style="margin-bottom:10px;">
+                <h3>Trabajos y actividades</h3>
+                <button class="btn btn-primary" style="width:auto;padding:8px 12px;margin:0;" onclick="abrirModalTrabajo()">+ Nuevo trabajo</button>
+            </div>
+            <div id="assignments-list"></div>
+        </div>
+
+        <!-- CONTENIDO PESTAÑA ESTADÍSTICAS -->
+        <div id="tab-stats" class="course-tab-content" style="display:none;">
+            <h3>Estadísticas del Curso</h3>
+            <div id="stats-container"></div>
+        </div>
+    </div>
+
+    <!-- ================= VISTA: TOMA DE CLASE ================= -->
+    <div id="view-class-session" class="section">
+        <div class="flex-apart" style="margin-bottom: 10px;">
+            <h2 id="class-session-title">Registro de Clase</h2>
+            <input type="date" id="class-date-input" style="width: 160px; margin:0;" onchange="actualizarFechaClase(this.value)">
+        </div>
+        <p class="text-muted class-session-help" style="margin-bottom: 15px;">Modificá solo las excepciones (por defecto todos Presente y Participación Normal).</p>
+
+        <div class="card" id="class-pedagogy">
+            <h3>Registro pedagógico</h3>
+            <label>Contenidos desarrollados</label><textarea data-class-field="contents" rows="2" placeholder="Temas trabajados" oninput="actualizarCampoClase(this)"></textarea>
+            <label>Objetivos de la clase</label><textarea data-class-field="objectives" rows="2" placeholder="Propósitos de la clase" oninput="actualizarCampoClase(this)"></textarea>
+            <label>Actividades realizadas</label><textarea data-class-field="activities" rows="2" placeholder="Actividades y consignas" oninput="actualizarCampoClase(this)"></textarea>
+            <label>Recursos utilizados</label><textarea data-class-field="resources" rows="2" placeholder="Materiales, enlaces, recursos" oninput="actualizarCampoClase(this)"></textarea>
+            <label>Tareas y trabajos solicitados</label><textarea data-class-field="assignments" rows="2" placeholder="Tareas para continuar" oninput="actualizarCampoClase(this)"></textarea>
+            <label>Observaciones generales</label><textarea data-class-field="notes" rows="2" placeholder="Observaciones de la clase" oninput="actualizarCampoClase(this)"></textarea>
+        </div>
+        
+        <div id="class-students-container"></div>
+
+        <button class="btn btn-success" style="font-size: 1.1rem; padding: 16px; margin-top: 15px;" onclick="guardarClaseActual()">💾 Guardar Clase</button>
+        <button class="btn btn-secondary" onclick="irA('view-course-detail')">❌ Cancelar</button>
+    </div>
+
+    <!-- ================= VISTA: FICHA DE ALUMNO ================= -->
+    <div id="view-student-detail" class="section">
+        <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; margin-bottom: 12px;" onclick="irA('view-course-detail')">⬅ Volver al Curso</button>
+        
+        <div class="card">
+            <h2 id="st-name">Nombre Alumno</h2>
+            <p id="st-meta" class="text-muted"></p>
+            
+            <div style="margin-top: 12px;">
+                <label>Indicador de Rendimiento (1 al 10): <span id="st-perf-val" style="color:var(--accent); font-weight:bold;">5</span></label>
+                <input type="range" min="1" max="10" id="st-perf-range" oninput="actualizarRendimientoAlumno(this.value)">
+            </div>
+
+            <div style="margin-top: 10px;">
+                <label>Observaciones:</label>
+                <textarea id="st-obs-input" rows="2" onblur="guardarObservacionesAlumno(this.value)" placeholder="Participa mucho, necesita acompañamiento..."></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📈 Resumen del Alumno</h3>
+            <div id="st-stats-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;"></div>
+        </div>
+
+        <div class="card">
+            <h3>🔥 Participación Histórica (Últimas clases)</h3>
+            <div id="st-history-badges" style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-size: 1.3rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>📅 Historial Detallado de Clases</h3>
+            <div id="st-classes-history"></div>
+        </div>
+
+        <div class="card">
+            <h3>📚 Trabajos asignados</h3>
+            <div id="st-assignments-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>🗓️ Calificaciones intermedias</h3>
+            <p class="text-muted">Elegí el esquema de períodos para este curso. Las notas de otros esquemas se conservan.</p>
+            <label>Períodos del curso</label>
+            <select id="st-period-type" onchange="guardarTipoPeriodo(this.value)">
+                <option value="trimestral">Trimestral (3 períodos)</option>
+                <option value="cuatrimestral">Cuatrimestral (2 períodos)</option>
+            </select>
+            <div id="st-period-grades"></div>
+        </div>
+
+        <button class="btn btn-danger" onclick="eliminarAlumnoActual()">🗑️ Eliminar Alumno</button>
+    </div>
+
+</div>
+
+<!-- ================= NAVEGACIÓN INFERIOR ================= -->
+<div class="bottom-nav">
+    <button class="nav-item active" onclick="irA('view-courses')"><span>🏠</span>Cursos</button>
+    <button class="nav-item" onclick="generarRespaldoJSON()"><span>💾</span>Respaldo</button>
+    <button class="nav-item" onclick="verPapelera()"><span>🗑️</span>Papelera</button>
+</div>
+
+<!-- ================= MODALES ================= -->
+
+<!-- Modal Curso -->
+<div id="modal-course" class="modal">
+    <div class="modal-content">
+        <h3 id="modal-course-title">Nuevo Curso</h3>
+        <input type="hidden" id="course-id-edit">
+        <label>Nombre del Curso</label>
+        <input type="text" id="c-name" placeholder="Ej: Matemáticas">
+        <label>Año</label>
+        <input type="text" id="c-year" placeholder="Ej: 3ro">
+        <label>División</label>
+        <input type="text" id="c-division" placeholder="Ej: A">
+        <label>Materia</label>
+        <input type="text" id="c-subject" placeholder="Ej: Álgebra">
+        <label>Turno</label>
+        <select id="c-shift">
+            <option value="Mañana">Mañana</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Vespertino/Noche">Vespertino/Noche</option>
+            <option value="Completo">Completo</option>
+        </select>
+        <label>Observaciones (Opcional)</label>
+        <textarea id="c-obs" rows="2"></textarea>
+        
+        <button class="btn btn-primary" style="margin-top: 15px;" onclick="guardarCurso()">Guardar Curso</button>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-course')">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal Alumno -->
+<div id="modal-student" class="modal">
+    <div class="modal-content">
+        <h3 id="modal-student-title">Nuevo Alumno</h3>
+        <input type="hidden" id="student-id-edit">
+        <label>Nombre Completo</label>
+        <input type="text" id="s-name" placeholder="Apellido, Nombre">
+        <label>Indicador de Rendimiento (1 a 10)</label>
+        <input type="number" id="s-perf" min="1" max="10" value="5">
+        <label>Observaciones iniciales</label>
+        <textarea id="s-obs" rows="2"></textarea>
+        
+        <button class="btn btn-primary" style="margin-top: 15px;" onclick="guardarAlumno()">Guardar Alumno</button>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-student')">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal Trabajo -->
+<div id="modal-assignment" class="modal">
+    <div class="modal-content">
+        <h3 id="modal-assignment-title">Nuevo trabajo</h3>
+        <input type="hidden" id="assignment-id-edit">
+        <label>Título</label><input id="a-title" type="text" maxlength="120" placeholder="Ej.: Informe de lectura">
+        <label>Descripción</label><textarea id="a-description" rows="3"></textarea>
+        <label>Fecha de asignación</label><input id="a-assigned-date" type="date">
+        <label>Fecha de entrega</label><input id="a-due-date" type="date">
+        <label>Modalidad</label><select id="a-mode"><option>Individual</option><option>Grupal</option></select>
+        <label>Carácter</label><select id="a-required"><option value="true">Obligatorio</option><option value="false">Optativo</option></select>
+        <label>Vincular con una clase (opcional)</label><select id="a-class"><option value="">Sin vincular</option></select>
+        <label>Observaciones</label><textarea id="a-notes" rows="2"></textarea>
+        <label>Asignación de alumnos</label><div id="assignment-students" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="guardarTrabajo()">Guardar trabajo</button>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-assignment')">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal Resumen de Clase Guardada -->
+<div id="modal-class-summary" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <h3 style="color: var(--green);">✅ Clase Guardada con Éxito</h3>
+        <div id="class-summary-content" style="margin: 15px 0; text-align: left;"></div>
+        <button class="btn btn-primary" onclick="cerrarModal('modal-class-summary'); irA('view-course-detail');">Aceptar</button>
+    </div>
+</div>
+
+<!-- Modal Papelera -->
+<div id="modal-trash" class="modal">
+    <div class="modal-content">
+        <h3>🗑️ Papelera de Reciclaje</h3>
+        <div id="trash-list" style="margin: 15px 0;"></div>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-trash')">Cerrar</button>
+    </div>
+</div>
+
+<script>
+    let db = { courses: [], trash: [], trashStudents: [], trashClasses: [] };
+    let cambiosSinRespaldar = false;
+    const NOMBRE_ARCHIVO_RESPALDO = "AgendaDocente_Respaldo.json";
+    const VERSION_APP = "1.0.0";
+
+    function cargarDB() {
+        try {
+            let data = localStorage.getItem('cuaderno_docente_db');
+            if (data) {
+                const parsed = JSON.parse(data);
+                db = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+                if (!Array.isArray(db.courses)) db.courses = [];
+                if (!db.trash) db.trash = [];
+                if (!db.trashStudents) db.trashStudents = [];
+                if (!db.trashClasses) db.trashClasses = [];
+            }
+        } catch (err) {
+            console.error("Error al leer LocalStorage:", err);
+            db = { courses: [], trash: [], trashStudents: [], trashClasses: [] };
+        }
+    }
+
+    cargarDB();
+
+    let activeCourseId = null;
+    let activeStudentId = null;
+    let activeClassSession = null;
+    let currentTab = 'alumnos';
+
+    function persistir() {
+        try {
+            localStorage.setItem('cuaderno_docente_db', JSON.stringify(db));
+            cambiosSinRespaldar = true;
+            guardarEstadoLocalSeguro();
+            try {
+                let backups = JSON.parse(localStorage.getItem('cuaderno_docente_backups') || '[]');
+                if (!Array.isArray(backups)) backups = [];
+                backups.push({ timestamp: Date.now(), data: JSON.parse(JSON.stringify(db)) });
+                if (backups.length > 5) backups = backups.slice(-5);
+                localStorage.setItem('cuaderno_docente_backups', JSON.stringify(backups));
+            } catch (backupError) {
+                console.warn('No se pudo actualizar el historial local de respaldos:', backupError);
+            }
+        } catch (err) {
+            console.error("Error al persistir datos:", err);
+            alert("No se pudieron guardar los cambios. Exportá un respaldo y liberá espacio del navegador antes de continuar.");
+        }
+    }
+
+    function guardarEstadoLocalSeguro() {
+        try {
+            const snapshot = JSON.stringify({ activeCourseId, activeClassSession });
+            if (activeClassSession) localStorage.setItem('cuaderno_docente_clase_pendiente', snapshot);
+            else localStorage.removeItem('cuaderno_docente_clase_pendiente');
+        } catch (err) { console.warn('No se pudo guardar la sesión de clase pendiente:', err); }
+    }
+
+    function fechaLocalISO(fecha = new Date()) {
+        const y = fecha.getFullYear();
+        const m = String(fecha.getMonth() + 1).padStart(2, '0');
+        const d = String(fecha.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    // Funciones requeridas para el nuevo sistema de respaldo unificado
+    function obtenerCursosParaRespaldo() {
+        return db.courses || [];
+    }
+
+    function obtenerAlumnosParaRespaldo() {
+        let totalAlumnos = [];
+        if (db.courses) {
+            db.courses.forEach(c => {
+                if (c.students) totalAlumnos = totalAlumnos.concat(c.students);
+            });
+        }
+        return totalAlumnos;
+    }
+
+    function obtenerClasesParaRespaldo() {
+        let totalClases = [];
+        if (db.courses) {
+            db.courses.forEach(c => {
+                if (c.classes) totalClases = totalClases.concat(c.classes);
+            });
+        }
+        return totalClases;
+    }
+
+    function generarHashDatos(datos) {
+        return JSON.stringify(datos);
+    }
+
+    function actualizarUIUltimoRespaldo() {
+        const elementoTexto = document.getElementById("texto-ultimo-respaldo");
+        if (!elementoTexto) return;
+
+        const fecha = localStorage.getItem("ultimo_respaldo_fecha");
+        const hora = localStorage.getItem("ultimo_respaldo_hora");
+
+        if (fecha && hora) {
+            elementoTexto.innerHTML = `Último respaldo generado:<br><strong>${fecha}</strong><br>${hora} hs`;
+        } else {
+            elementoTexto.innerHTML = `Último respaldo generado:<br>Ninguno registrado`;
+        }
+    }
+
+    window.generarRespaldoJSON = function() {
+        const cursos = obtenerCursosParaRespaldo();
+        const alumnos = obtenerAlumnosParaRespaldo();
+        const clases = obtenerClasesParaRespaldo();
+        const ahora = new Date();
+        
+        const fechaFormateada = ahora.toLocaleDateString("es-AR");
+        const horaFormateada = ahora.toLocaleTimeString("es-AR", { hour: '2-digit', minute: '2-digit' });
+
+        const estructuraRespaldo = {
+            metadata: {
+                fecha: fechaFormateada,
+                hora: horaFormateada,
+                versionApp: VERSION_APP,
+                cantidadCursos: cursos.length,
+                cantidadAlumnos: alumnos.length,
+                cantidadClases: clases.length
+            },
+            payload: {
+                courses: cursos,
+                trash: db.trash || [],
+                trashStudents: db.trashStudents || [],
+                trashClasses: db.trashClasses || []
+            }
+        };
+
+        const jsonString = JSON.stringify(estructuraRespaldo, null, 2);
+        const blob = new Blob([jsonString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", NOMBRE_ARCHIVO_RESPALDO);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        localStorage.setItem("ultimo_respaldo_fecha", fechaFormateada);
+        localStorage.setItem("ultimo_respaldo_hora", horaFormateada);
+        localStorage.setItem("ultimo_respaldo_hash", generarHashDatos(db));
+
+        actualizarUIUltimoRespaldo();
+        cambiosSinRespaldar = false;
+        alert("¡Respaldo generado con éxito como '" + NOMBRE_ARCHIVO_RESPALDO + "'!");
+    };
+
+    window.manejarSeleccionArchivoRespaldo = function(evento) {
+        let file = evento.target.files[0];
+        if(!file) return;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let contenidoJSON = JSON.parse(e.target.result);
+                let metadata, payload;
+
+                if (contenidoJSON.metadata && contenidoJSON.payload) {
+                    metadata = contenidoJSON.metadata;
+                    payload = contenidoJSON.payload;
+                } else {
+                    payload = contenidoJSON;
+                    let numAlumnos = 0;
+                    let numClases = 0;
+                    if (payload.courses) {
+                        payload.courses.forEach(c => {
+                            if(c.students) numAlumnos += c.students.length;
+                            if(c.classes) numClases += c.classes.length;
+                        });
+                    }
+                    metadata = {
+                        fecha: "Desconocida (Versión anterior)",
+                        hora: "",
+                        cantidadCursos: payload.courses ? payload.courses.length : 0,
+                        cantidadAlumnos: numAlumnos,
+                        cantidadClases: numClases
+                    };
+                }
+
+                if (Array.isArray(payload)) payload = { courses: payload };
+                if (!payload || !Array.isArray(payload.courses) || payload.courses.some(c => !c || typeof c !== 'object' || !Array.isArray(c.students || []) || !Array.isArray(c.classes || []))) {
+                    throw new Error('Estructura de respaldo no válida');
+                }
+
+                let hashActual = generarHashDatos({ courses: db.courses, trash: db.trash, trashStudents: db.trashStudents, trashClasses: db.trashClasses });
+                let hashImportado = generarHashDatos({ 
+                    courses: payload.courses || [], 
+                    trash: payload.trash || [], 
+                    trashStudents: payload.trashStudents || [], 
+                    trashClasses: payload.trashClasses || [] 
+                });
+
+                if (hashActual === hashImportado) {
+                    alert("La aplicación ya posee esta versión del respaldo.");
+                    evento.target.value = '';
+                    return;
+                }
+
+                let confirmar = confirm(
+                    `Respaldo encontrado\n\n` +
+                    `Fecha: ${metadata.fecha}\n` +
+                    `Hora: ${metadata.hora || "N/D"}\n` +
+                    `Cursos: ${metadata.cantidadCursos !== undefined ? metadata.cantidadCursos : (payload.courses ? payload.courses.length : 0)}\n` +
+                    `Alumnos: ${metadata.cantidadAlumnos}\n` +
+                    `Clases: ${metadata.cantidadClases}\n\n` +
+                    `¿Desea restaurar este respaldo?`
+                );
+
+                if (confirmar) {
+                    db.courses = payload.courses || payload;
+                    db.trash = payload.trash || [];
+                    db.trashStudents = payload.trashStudents || [];
+                    db.trashClasses = payload.trashClasses || [];
+                    
+                    if(!db.courses) db.courses = [];
+                    if(!db.trash) db.trash = [];
+                    if(!db.trashStudents) db.trashStudents = [];
+                    if(!db.trashClasses) db.trashClasses = [];
+
+                    persistir();
+                    cambiosSinRespaldar = false;
+                    alert('¡Respaldo restaurado correctamente!');
+                    renderCursos();
+                }
+
+            } catch(err) {
+                alert('El archivo seleccionado no es un archivo JSON de respaldo válido.');
+                console.error(err);
+            }
+            evento.target.value = '';
+        };
+        reader.readAsText(file);
+    };
+
+    window.addEventListener("beforeunload", function (e) {
+        if (cambiosSinRespaldar) {
+            let mensaje = "Hay cambios sin respaldar.\n\n¿Desea generar un respaldo antes de salir?";
+            e.returnValue = mensaje;
+            return mensaje;
+        }
+    });
+
+    function escaparHTML(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function irA(viewId) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        let target = document.getElementById(viewId);
+        if(target) target.classList.add('active');
+        window.scrollTo(0,0);
+        if(viewId === 'view-courses') {
+            renderCursos();
+        }
+    }
+
+    function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function renderCursos() {
+        const container = document.getElementById('courses-list');
+        if(!container) return;
+        if(db.courses.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay cursos creados. ¡Creá el primero arriba!</div>`;
+            return;
+        }
+        let html = '';
+        db.courses.forEach(c => {
+            let totalAlumnos = c.students ? c.students.length : 0;
+            let totalClases = c.classes ? c.classes.length : 0;
+            html += `
+                <div class="card" onclick="seleccionarCurso('${c.id}')" style="cursor: pointer; border-left: 4px solid var(--accent);">
+                    <h3>${escaparHTML(c.name)} (${escaparHTML(c.year)} - ${escaparHTML(c.division)})</h3>
+                    <p class="text-muted">Materia: ${escaparHTML(c.subject)} | Turno: ${escaparHTML(c.shift)}</p>
+                    <div style="display: flex; gap: 15px; margin-top: 8px; font-size: 0.85rem;">
+                        <span>👥 Alumnos: <strong>${totalAlumnos}</strong></span>
+                        <span>📅 Clases dadas: <strong>${totalClases}</strong></span>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function abrirModalCurso(id = null) {
+        document.getElementById('course-id-edit').value = '';
+        document.getElementById('c-name').value = '';
+        document.getElementById('c-year').value = '';
+        document.getElementById('c-division').value = '';
+        document.getElementById('c-subject').value = '';
+        document.getElementById('c-shift').value = 'Mañana';
+        document.getElementById('c-obs').value = '';
+        document.getElementById('modal-course-title').innerText = 'Nuevo Curso';
+
+        if(id) {
+            let c = db.courses.find(x => x.id === id);
+            if(c) {
+                document.getElementById('course-id-edit').value = c.id;
+                document.getElementById('c-name').value = c.name;
+                document.getElementById('c-year').value = c.year;
+                document.getElementById('c-division').value = c.division;
+                document.getElementById('c-subject').value = c.subject;
+                document.getElementById('c-shift').value = c.shift;
+                document.getElementById('c-obs').value = c.obs || '';
+                document.getElementById('modal-course-title').innerText = 'Editar Curso';
+            }
+        }
+        abrirModal('modal-course');
+    }
+
+    function guardarCurso() {
+        let id = document.getElementById('course-id-edit').value;
+        let name = document.getElementById('c-name').value.trim();
+        let year = document.getElementById('c-year').value.trim();
+        let division = document.getElementById('c-division').value.trim();
+
+        if(!name) { alert('El nombre del curso es obligatorio'); return; }
+
+        let duplicado = db.courses.find(c => 
+            c.id !== id && 
+            c.name.trim().toLowerCase() === name.toLowerCase() && 
+            c.year.trim().toLowerCase() === year.toLowerCase() && 
+            c.division.trim().toLowerCase() === division.toLowerCase()
+        );
+        if(duplicado) {
+            alert("Ya existe un curso con esos datos.");
+            return;
+        }
+
+        let nuevoCurso = {
+            id: id || 'c_' + Date.now(),
+            name: name,
+            year: year,
+            division: division,
+            subject: document.getElementById('c-subject').value.trim(),
+            shift: document.getElementById('c-shift').value,
+            obs: document.getElementById('c-obs').value.trim(),
+            students: [],
+            classes: []
+        };
+
+        if(id) {
+            let index = db.courses.findIndex(x => x.id === id);
+            if(index !== -1) {
+                nuevoCurso.students = db.courses[index].students || [];
+                nuevoCurso.classes = db.courses[index].classes || [];
+                nuevoCurso.assignments = db.courses[index].assignments || [];
+                nuevoCurso.evaluations = db.courses[index].evaluations || [];
+                db.courses[index] = nuevoCurso;
+            }
+        } else {
+            db.courses.push(nuevoCurso);
+        }
+
+        persistir();
+        cerrarModal('modal-course');
+        renderCursos();
+        if(activeCourseId === nuevoCurso.id) seleccionarCurso(activeCourseId);
+    }
+
+    function seleccionarCurso(id) {
+        activeCourseId = id;
+        let c = db.courses.find(x => x.id === id);
+        if(!c) return;
+
+        document.getElementById('detail-course-title').innerText = `${c.name} (${c.year} - ${c.division})`;
+        document.getElementById('detail-course-subtitle').innerText = `Materia: ${c.subject} | Turno: ${c.shift}`;
+        document.getElementById('detail-course-obs').innerText = c.obs ? `Observaciones: ${c.obs}` : '';
+        if (!Array.isArray(c.assignments)) c.assignments = [];
+        if (!Array.isArray(c.classes)) c.classes = [];
+        if (!Array.isArray(c.students)) c.students = [];
+
+        cambiarTabCurso('alumnos');
+        irA('view-course-detail');
+    }
+
+    function editarCursoActual() { abrirModalCurso(activeCourseId); }
+
+    function duplicarCursoActual() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+        if(confirm(`¿Deseas duplicar el curso "${c.name}" con sus alumnos?`)) {
+            let duplicado = JSON.parse(JSON.stringify(c));
+            duplicado.id = 'c_' + Date.now();
+            duplicado.name = c.name + ' (Copia)';
+            duplicado.classes = [];
+            db.courses.push(duplicado);
+            persistir();
+            renderCursos();
+        }
+    }
+
+    function eliminarCursoActual() {
+        let idx = db.courses.findIndex(x => x.id === activeCourseId);
+        if(idx !== -1) {
+            if(confirm('¿Estás seguro de eliminar este curso? Se moverá a la papelera.')) {
+                let eliminado = db.courses.splice(idx, 1)[0];
+                if(!db.trash) db.trash = [];
+                db.trash.push({ type: 'course', data: eliminado, date: new Date().toISOString() });
+                persistir();
+                irA('view-courses');
+            }
+        }
+    }
+
+    function cambiarTabCurso(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.course-tab-content').forEach(el => el.style.display = 'none');
+        document.getElementById(`tab-btn-alumnos`).style.background = 'var(--border)';
+        document.getElementById(`tab-btn-clases`).style.background = 'var(--border)';
+        document.getElementById(`tab-btn-trabajos`).style.background = 'var(--border)';
+        document.getElementById(`tab-btn-stats`).style.background = 'var(--border)';
+
+        let targetTab = document.getElementById(`tab-${tab}`);
+        let targetBtn = document.getElementById(`tab-btn-${tab}`);
+        if(targetTab) targetTab.style.display = 'block';
+        if(targetBtn) {
+            targetBtn.style.background = 'var(--accent)';
+            targetBtn.style.color = '#0f172a';
+        }
+
+        if(tab === 'alumnos') renderAlumnos();
+        if(tab === 'clases') renderClasesCurso();
+        if(tab === 'trabajos') renderTrabajosCurso();
+        if(tab === 'stats') renderEstadisticasCurso();
+    }
+
+    function ordenarAlumnosLista(studentList) {
+        if(!studentList) return [];
+        return studentList.sort((a, b) => {
+            let nombreA = (a.name || '').trim();
+            let nombreB = (b.name || '').trim();
+            return nombreA.localeCompare(nombreB, 'es', { sensitivity: 'accent' });
+        });
+    }
+
+    function renderAlumnos() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let container = document.getElementById('students-list');
+        if(!container || !c) return;
+
+        if(!c.students || c.students.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay alumnos registrados en este curso.</div>`;
+            return;
+        }
+
+        c.students = ordenarAlumnosLista(c.students);
+
+        let html = '';
+        c.students.forEach(s => {
+            let stats = calcularStatsAlumno(c, s.id);
+            html += `
+                <div class="card" onclick="verFichaAlumno('${s.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div class="student-name">${escaparHTML(s.name)}</div>
+                        <div class="text-muted" style="margin-top:2px;">Asistencia: <strong>${stats.asistenciaPct}%</strong> | Part. Promedio: <strong>${stats.partPromedio}</strong></div>
+                    </div>
+                    <div>
+                        <span class="badge" style="background:rgba(56,189,248,0.2); color:var(--accent);">Rend: ${s.performance || 5}</span>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function filtrarAlumnos() {
+        let filtroInput = document.getElementById('search-student');
+        if(!filtroInput) return;
+        let filtroRaw = filtroInput.value;
+        let filtro = filtroRaw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let container = document.getElementById('students-list');
+        if(!c || !c.students || !container) return;
+
+        let filtrados = c.students.filter(s => {
+            let nombreNorm = (s.name || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            return nombreNorm.includes(filtro);
+        });
+
+        let html = '';
+        filtrados.forEach(s => {
+            let stats = calcularStatsAlumno(c, s.id);
+            html += `
+                <div class="card" onclick="verFichaAlumno('${s.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div class="student-name">${escaparHTML(s.name)}</div>
+                        <div class="text-muted" style="margin-top:2px;">Asistencia: <strong>${stats.asistenciaPct}%</strong></div>
+                    </div>
+                    <div><span class="badge" style="background:rgba(56,189,248,0.2); color:var(--accent);">Rend: ${s.performance || 5}</span></div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function abrirModalAlumno(id = null) {
+        document.getElementById('student-id-edit').value = '';
+        document.getElementById('s-name').value = '';
+        document.getElementById('s-perf').value = 5;
+        document.getElementById('s-obs').value = '';
+        document.getElementById('modal-student-title').innerText = 'Nuevo Alumno';
+
+        if(id) {
+            let c = db.courses.find(x => x.id === activeCourseId);
+            let s = c.students.find(x => x.id === id);
+            if(s) {
+                document.getElementById('student-id-edit').value = s.id;
+                document.getElementById('s-name').value = s.name;
+                document.getElementById('s-perf').value = s.performance || 5;
+                document.getElementById('s-obs').value = s.obs || '';
+                document.getElementById('modal-student-title').innerText = 'Editar Alumno';
+            }
+        }
+        abrirModal('modal-student');
+    }
+
+    function guardarAlumno() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let id = document.getElementById('student-id-edit').value;
+        let nameRaw = document.getElementById('s-name').value;
+        let nameClean = nameRaw.trim();
+
+        if(!nameClean) { alert('El nombre es obligatorio'); return; }
+
+        let nameNormalized = nameClean.toLowerCase();
+        let duplicado = c.students.find(s => s.id !== id && s.name.trim().toLowerCase() === nameNormalized);
+        if(duplicado) {
+            alert("Ya existe un alumno con el mismo nombre en este curso.");
+            return;
+        }
+
+        if(id) {
+            let s = c.students.find(x => x.id === id);
+            if(s) {
+                s.name = nameClean;
+                s.performance = parseInt(document.getElementById('s-perf').value) || 5;
+                s.obs = document.getElementById('s-obs').value.trim();
+            }
+        } else {
+            let nuevoS = {
+                id: 's_' + Date.now() + '_' + Math.random().toString(36).substring(2,10),
+                name: nameClean,
+                performance: parseInt(document.getElementById('s-perf').value) || 5,
+                obs: document.getElementById('s-obs').value.trim(),
+                altaDate: new Date().toISOString()
+            };
+            if(!c.students) c.students = [];
+            c.students.push(nuevoS);
+        }
+
+        c.students = ordenarAlumnosLista(c.students);
+        persistir();
+        cerrarModal('modal-student');
+        renderAlumnos();
+    }
+
+    function iniciarNuevaClase(claseExistente = null) {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c || !c.students || c.students.length === 0) {
+            alert('Debes agregar alumnos al curso antes de tomar asistencia.');
+            return;
+        }
+
+        let hoy = fechaLocalISO();
+        document.getElementById('class-date-input').value = claseExistente ? claseExistente.date : hoy;
+
+        if (claseExistente) {
+            document.getElementById('class-session-title').innerText = 'Editar Registro de Clase';
+            activeClassSession = JSON.parse(JSON.stringify(claseExistente));
+        } else {
+            document.getElementById('class-session-title').innerText = 'Nuevo Registro de Clase';
+            activeClassSession = {
+                id: null,
+                date: hoy,
+                records: {}
+            };
+            c.students.forEach(s => {
+                activeClassSession.records[s.id] = {
+                    present: true,
+                    participation: '➖'
+                };
+            });
+        }
+
+        document.querySelectorAll('[data-class-field]').forEach(input => {
+            input.value = activeClassSession[input.dataset.classField] || '';
+        });
+
+        renderizarPantallaClase();
+        irA('view-class-session');
+    }
+
+    function actualizarCampoClase(input) {
+        if (!activeClassSession) return;
+        activeClassSession[input.dataset.classField] = input.value;
+        guardarEstadoTemporalClase();
+    }
+
+    function actualizarFechaClase(fecha) {
+        if(activeClassSession) { activeClassSession.date = fecha; guardarEstadoTemporalClase(); }
+    }
+
+    function renderizarPantallaClase() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let container = document.getElementById('class-students-container');
+        if(!container || !c) return;
+        let html = '';
+
+        c.students.forEach(s => {
+            if(!activeClassSession.records[s.id]) {
+                activeClassSession.records[s.id] = { present: true, participation: '➖' };
+            }
+            let rec = activeClassSession.records[s.id];
+            let isPresent = rec.present;
+            let part = rec.participation;
+
+            html += `
+                <div class="class-row" id="row-student-${s.id}">
+                    <div class="class-row-header">
+                        <span class="student-name">${escaparHTML(s.name)}</span>
+                        <button class="attendance-toggle ${isPresent ? 'attendance-present' : 'attendance-absent'}" onclick="toggleAsistencia('${s.id}')">
+                            ${isPresent ? '🟢 Presente' : '🔴 Ausente'}
+                        </button>
+                    </div>
+                    <div class="participation-selector" id="part-selector-${s.id}">
+                        <button class="part-btn ${part==='🔥'?'selected':''}" ${!isPresent?'disabled':''} onclick="setParticipacion('${s.id}', '🔥')" title="Excelente">🔥 Exc</button>
+                        <button class="part-btn ${part==='👍'?'selected':''}" ${!isPresent?'disabled':''} onclick="setParticipacion('${s.id}', '👍')" title="Buena">👍 Bien</button>
+                        <button class="part-btn ${part==='➖'?'selected':''}" ${!isPresent?'disabled':''} onclick="setParticipacion('${s.id}', '➖')" title="Normal">➖ Norm</button>
+                        <button class="part-btn ${part==='😶'?'selected':''}" ${!isPresent?'disabled':''} onclick="setParticipacion('${s.id}', '😶')" title="Escasa">😶 Esc</button>
+                        <button class="part-btn ${part==='🚫'?'selected':''}" ${!isPresent?'disabled':''} onclick="setParticipacion('${s.id}', '🚫')" title="Sin participación">🚫 N/P</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function toggleAsistencia(studentId) {
+        let rec = activeClassSession.records[studentId];
+        if(!rec) return;
+        rec.present = !rec.present;
+        if(!rec.present) {
+            rec.participation = '🚫';
+        } else {
+            rec.participation = '➖';
+        }
+        actualizarVistaFila(studentId);
+        guardarEstadoTemporalClase();
+    }
+
+    function setParticipacion(studentId, nivel) {
+        let rec = activeClassSession.records[studentId];
+        if(rec && rec.present) {
+            rec.participation = nivel;
+            actualizarVistaFila(studentId);
+            guardarEstadoTemporalClase();
+        }
+    }
+
+    function actualizarVistaFila(studentId) {
+        let rec = activeClassSession.records[studentId];
+        let row = document.getElementById(`row-student-${studentId}`);
+        if (!row || !rec) return;
+
+        let btnAtt = row.querySelector('.attendance-toggle');
+        if (btnAtt) {
+            btnAtt.className = `attendance-toggle ${rec.present ? 'attendance-present' : 'attendance-absent'}`;
+            btnAtt.innerHTML = rec.present ? '🟢 Presente' : '🔴 Ausente';
+        }
+
+        let partSelector = row.querySelector('.participation-selector');
+        if (partSelector) {
+            let buttons = partSelector.querySelectorAll('.part-btn');
+            const niveles = ['🔥', '👍', '➖', '😶', '🚫'];
+            buttons.forEach((btn, index) => {
+                let nivel = niveles[index];
+                if (rec.participation === nivel) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+                if (!rec.present) {
+                    btn.setAttribute('disabled', 'true');
+                } else {
+                    btn.removeAttribute('disabled');
+                }
+            });
+        }
+    }
+
+    function guardarEstadoTemporalClase() {
+        try {
+            localStorage.setItem('cuaderno_docente_clase_pendiente', JSON.stringify({ activeCourseId, activeClassSession }));
+        } catch(e) {}
+    }
+
+    function guardarClaseActual() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+
+        if(!c.classes) c.classes = [];
+
+        if (activeClassSession.id) {
+            let index = c.classes.findIndex(x => x.id === activeClassSession.id);
+            if (index !== -1) {
+                c.classes[index] = { ...c.classes[index], ...activeClassSession };
+            } else {
+                c.classes.push({ ...activeClassSession });
+            }
+        } else {
+            let nuevaClase = {
+                ...activeClassSession,
+                id: 'cl_' + Date.now(),
+                date: activeClassSession.date,
+                records: activeClassSession.records
+            };
+            c.classes.push(nuevaClase);
+        }
+
+        c.classes.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        persistir();
+        localStorage.removeItem('cuaderno_docente_clase_pendiente');
+
+        let presentes = 0, ausentes = 0;
+        let contPart = { '🔥': 0, '👍': 0, '➖': 0, '😶': 0, '🚫': 0 };
+
+        Object.values(activeClassSession.records).forEach(r => {
+            if(r.present) presentes++; else ausentes++;
+            if(contPart[r.participation] !== undefined) {
+                contPart[r.participation]++;
+            }
+        });
+
+        let totalAlumnos = c.students.length;
+        let pctAsist = totalAlumnos > 0 ? Math.round((presentes / totalAlumnos) * 100) : 0;
+
+        let summaryHtml = `
+            <p>📅 Fecha: <strong>${activeClassSession.date}</strong></p>
+            <p>👥 Presentes: <strong>${presentes}</strong> | Ausentes: <strong>${ausentes}</strong></p>
+            <p>📊 Asistencia global: <strong>${pctAsist}%</strong></p>
+            <hr style="border-color:var(--border); margin:10px 0;">
+            <p>Participaciones:</p>
+            <p>🔥 Excelente: ${contPart['🔥']} | 👍 Buena: ${contPart['👍']} | ➖ Normal: ${contPart['➖']} | 😶 Escasa: ${contPart['😶']} | 🚫 Sin parte: ${contPart['🚫']}</p>
+        `;
+        let summaryContainer = document.getElementById('class-summary-content');
+        if(summaryContainer) summaryContainer.innerHTML = summaryHtml;
+        abrirModal('modal-class-summary');
+    }
+
+    function renderClasesCurso() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let container = document.getElementById('classes-list');
+        if(!container || !c) return;
+
+        if(!c.classes || c.classes.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay clases registradas.</div>`;
+            return;
+        }
+
+        let html = '';
+        let classesSorted = [...c.classes].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+        classesSorted.forEach(cl => {
+            let presentes = Object.values(cl.records || {}).filter(r => r.present).length;
+            let ausentes = Object.values(cl.records || {}).length - presentes;
+            html += `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h3>📅 Clase del ${cl.date}</h3>
+                        <p class="text-muted">Presentes: ${presentes} | Ausentes: ${ausentes}</p>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-secondary" style="width:auto; padding:8px 12px; margin:0;" onclick="editarClase('${cl.id}')">✏️ Editar</button>
+                        <button class="btn btn-danger" style="width:auto; padding:8px 12px; margin:0;" onclick="eliminarClase('${cl.id}')">🗑️</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    const estadosEntrega = [
+        ['pendiente', 'Pendiente'], ['entregado', 'Entregado'], ['no_entregado', 'No entregado'],
+        ['fuera_termino', 'Entregado fuera de término'], ['correccion', 'Requiere corrección'], ['reentrega', 'Reentrega solicitada']
+    ];
+
+    function abrirModalTrabajo(id = null) {
+        const c = db.courses.find(x => x.id === activeCourseId);
+        if (!c) return;
+        const claseSelect = document.getElementById('a-class');
+        claseSelect.innerHTML = '<option value="">Sin vincular</option>' + (c.classes || []).map(cl =>
+            `<option value="${escaparHTML(cl.id)}">${escaparHTML(cl.date || 'Clase sin fecha')}</option>`
+        ).join('');
+        const trabajo = id ? (c.assignments || []).find(x => x.id === id) : null;
+        document.getElementById('modal-assignment-title').innerText = trabajo ? 'Editar trabajo' : 'Nuevo trabajo';
+        document.getElementById('assignment-id-edit').value = trabajo?.id || '';
+        document.getElementById('a-title').value = trabajo?.title || '';
+        document.getElementById('a-description').value = trabajo?.description || '';
+        document.getElementById('a-assigned-date').value = trabajo?.assignedDate || fechaLocalISO();
+        document.getElementById('a-due-date').value = trabajo?.dueDate || '';
+        document.getElementById('a-mode').value = trabajo?.mode || 'Individual';
+        document.getElementById('a-required').value = String(trabajo?.required !== false);
+        document.getElementById('a-class').value = trabajo?.classId || '';
+        document.getElementById('a-notes').value = trabajo?.notes || '';
+        const asignados = Array.isArray(trabajo?.studentIds) ? trabajo.studentIds : (c.students || []).map(s => s.id);
+        document.getElementById('assignment-students').innerHTML = (c.students || []).length
+            ? `<label style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;color:var(--text-main);font-weight:700"><input type="checkbox" id="assignment-all-students" onchange="seleccionarTodosTrabajo(this.checked)" style="width:auto;margin:0">Asignar a todo el curso (${c.students.length})</label><hr style="border-color:var(--border);margin:6px 0">` + c.students.map(s => `<label style="display:flex;align-items:center;gap:8px;margin:5px 0;color:var(--text-main)"><input type="checkbox" class="assignment-student-check" value="${escaparHTML(s.id)}" onchange="actualizarSeleccionCompletaTrabajo()" ${asignados.includes(s.id) ? 'checked' : ''} style="width:auto;margin:0">${escaparHTML(s.name)}</label>`).join('')
+            : '<span class="text-muted">Primero agregá alumnos al curso.</span>';
+        actualizarSeleccionCompletaTrabajo();
+        abrirModal('modal-assignment');
+    }
+
+    function seleccionarTodosTrabajo(checked) {
+        document.querySelectorAll('.assignment-student-check').forEach(input => { input.checked = checked; });
+    }
+
+    function actualizarSeleccionCompletaTrabajo() {
+        const all = document.getElementById('assignment-all-students');
+        if (!all) return;
+        const checks = [...document.querySelectorAll('.assignment-student-check')];
+        all.checked = checks.length > 0 && checks.every(input => input.checked);
+        all.indeterminate = checks.some(input => input.checked) && !all.checked;
+    }
+
+    function guardarTrabajo() {
+        const c = db.courses.find(x => x.id === activeCourseId);
+        if (!c) return;
+        const title = document.getElementById('a-title').value.trim();
+        const assignedDate = document.getElementById('a-assigned-date').value;
+        const dueDate = document.getElementById('a-due-date').value;
+        if (!title || !assignedDate) { alert('Ingresá el título y la fecha de asignación.'); return; }
+        if (dueDate && dueDate < assignedDate) { alert('La fecha de entrega no puede ser anterior a la fecha de asignación.'); return; }
+        const studentIds = [...document.querySelectorAll('.assignment-student-check:checked')].map(input => input.value);
+        if (!studentIds.length) { alert('Seleccioná al menos un alumno para asignar este trabajo.'); return; }
+        if (!Array.isArray(c.assignments)) c.assignments = [];
+        const id = document.getElementById('assignment-id-edit').value;
+        const previous = c.assignments.find(x => x.id === id);
+        const trabajo = {
+            ...(previous || {}), id: id || `w_${Date.now()}`, title,
+            description: document.getElementById('a-description').value.trim(),
+            assignedDate, dueDate, mode: document.getElementById('a-mode').value,
+            required: document.getElementById('a-required').value === 'true',
+            classId: document.getElementById('a-class').value || null,
+            notes: document.getElementById('a-notes').value.trim(),
+            studentIds,
+            deliveries: previous?.deliveries || {}
+        };
+        studentIds.forEach(studentId => {
+            if (!trabajo.deliveries[studentId]) trabajo.deliveries[studentId] = { status: 'pendiente', notes: '', grade: '', teacherNote: '' };
+            else {
+                const delivery = trabajo.deliveries[studentId];
+                if (!('status' in delivery)) delivery.status = 'pendiente';
+                if (!('notes' in delivery)) delivery.notes = '';
+                if (!('grade' in delivery)) delivery.grade = '';
+                if (!('teacherNote' in delivery)) delivery.teacherNote = '';
+            }
+        });
+        if (previous) c.assignments[c.assignments.indexOf(previous)] = trabajo;
+        else c.assignments.push(trabajo);
+        persistir(); cerrarModal('modal-assignment'); renderTrabajosCurso();
+    }
+
+    function actualizarEntrega(trabajoId, studentId, field, value) {
+        const c = db.courses.find(x => x.id === activeCourseId);
+        const trabajo = c?.assignments?.find(x => x.id === trabajoId);
+        if (!trabajo) return;
+        if (!trabajo.deliveries) trabajo.deliveries = {};
+        if (!trabajo.deliveries[studentId]) trabajo.deliveries[studentId] = { status: 'pendiente', notes: '' };
+        trabajo.deliveries[studentId][field] = value;
+        persistir();
+        if (field === 'status') renderTrabajosCurso();
+    }
+
+    function alumnosAsignadosTrabajo(c, trabajo) {
+        const ids = Array.isArray(trabajo.studentIds) ? trabajo.studentIds : (c.students || []).map(s => s.id);
+        return (c.students || []).filter(s => ids.includes(s.id));
+    }
+
+    function renderTrabajosAlumno(curso, alumno) {
+        const container = document.getElementById('st-assignments-list');
+        if (!container) return;
+        const trabajos = (curso.assignments || []).filter(w => alumnosAsignadosTrabajo(curso, w).some(s => s.id === alumno.id));
+        if (!trabajos.length) {
+            container.innerHTML = '<p class="text-muted">No hay trabajos asignados a este alumno.</p>';
+            return;
+        }
+        container.innerHTML = trabajos.map(w => {
+            const delivery = w.deliveries?.[alumno.id] || { status: 'pendiente', notes: '', grade: '', teacherNote: '' };
+            const options = estadosEntrega.map(([key, label]) => `<option value="${key}" ${key === (delivery.status || 'pendiente') ? 'selected' : ''}>${label}</option>`).join('');
+            return `<div style="border-top:1px solid var(--border);padding:10px 0">
+                <strong>${escaparHTML(w.title)}</strong>
+                <p class="text-muted">Entrega: ${escaparHTML(w.dueDate || 'Sin fecha')} · ${w.required === false ? 'Optativo' : 'Obligatorio'}</p>
+                <label>Estado de entrega</label><select onchange="actualizarEntrega('${w.id}','${alumno.id}','status',this.value)">${options}</select>
+                <label>Calificación</label><input type="text" maxlength="80" value="${escaparHTML(delivery.grade || '')}" placeholder="Ej.: 8, Muy bueno, Aprobado" onchange="actualizarEntrega('${w.id}','${alumno.id}','grade',this.value)">
+                <label>Nota descriptiva del docente</label><textarea rows="2" maxlength="1000" placeholder="Comentario o devolución para este alumno" onchange="actualizarEntrega('${w.id}','${alumno.id}','teacherNote',this.value)">${escaparHTML(delivery.teacherNote || '')}</textarea>
+                ${delivery.notes ? `<p class="text-muted">Observación de entrega: ${escaparHTML(delivery.notes)}</p>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    function renderCalificacionesPeriodicas(curso, alumno) {
+        const type = curso.periodType === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
+        const selector = document.getElementById('st-period-type');
+        if (selector) selector.value = type;
+        const container = document.getElementById('st-period-grades');
+        if (!container) return;
+        const count = type === 'cuatrimestral' ? 2 : 3;
+        const nombre = type === 'cuatrimestral' ? 'cuatrimestre' : 'trimestre';
+        if (!alumno.periodGrades || typeof alumno.periodGrades !== 'object') alumno.periodGrades = {};
+        container.innerHTML = Array.from({ length: count }, (_, index) => {
+            const key = `${type}-${index + 1}`;
+            const value = alumno.periodGrades[key] || '';
+            const ord = index === 0 ? '1.er' : `${index + 1}.°`;
+            return `<div style="border-top:1px solid var(--border);padding:10px 0">
+                <label>${ord} ${nombre}: calificación intermedia</label>
+                <input type="text" maxlength="30" list="escala-alfabetica" value="${escaparHTML(value)}" placeholder="A, B, C…" oninput="this.value=this.value.replace(/[^A-Za-z]/g,'').toUpperCase()" onchange="guardarCalificacionPeriodo('${alumno.id}','${key}',this.value)">
+            </div>`;
+        }).join('') + '<datalist id="escala-alfabetica"><option value="A+"><option value="A"><option value="B"><option value="C"><option value="D"><option value="E"><option value="F"></datalist>';
+    }
+
+    function guardarTipoPeriodo(type) {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        if (!curso) return;
+        curso.periodType = type === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
+        persistir();
+        const alumno = curso.students.find(x => x.id === activeStudentId);
+        if (alumno) renderCalificacionesPeriodicas(curso, alumno);
+    }
+
+    function guardarCalificacionPeriodo(studentId, periodKey, value) {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        const alumno = curso?.students?.find(x => x.id === studentId);
+        if (!alumno) return;
+        if (!alumno.periodGrades || typeof alumno.periodGrades !== 'object') alumno.periodGrades = {};
+        alumno.periodGrades[periodKey] = value.trim();
+        persistir();
+    }
+
+    function eliminarTrabajo(trabajoId) {
+        const c = db.courses.find(x => x.id === activeCourseId);
+        if (!c || !confirm('¿Eliminar este trabajo y sus estados de entrega?')) return;
+        c.assignments = (c.assignments || []).filter(x => x.id !== trabajoId);
+        persistir(); renderTrabajosCurso();
+    }
+
+    function renderTrabajosCurso() {
+        const c = db.courses.find(x => x.id === activeCourseId);
+        const container = document.getElementById('assignments-list');
+        if (!container || !c) return;
+        const trabajos = [...(c.assignments || [])].sort((a, b) => (b.assignedDate || '').localeCompare(a.assignedDate || ''));
+        if (!trabajos.length) { container.innerHTML = '<div class="card text-muted">Todavía no hay trabajos ni actividades.</div>'; return; }
+        container.innerHTML = trabajos.map(w => {
+            const deliveries = w.deliveries || {};
+            const totals = Object.fromEntries(estadosEntrega.map(([key]) => [key, 0]));
+            const assignedStudents = alumnosAsignadosTrabajo(c, w);
+            assignedStudents.forEach(s => { const status = deliveries[s.id]?.status || 'pendiente'; if (totals[status] !== undefined) totals[status]++; });
+            const linkedClass = (c.classes || []).find(cl => cl.id === w.classId);
+                    const statusOptions = (selected = 'pendiente') => estadosEntrega.map(([key, label]) => `<option value="${key}" ${key === selected ? 'selected' : ''}>${label}</option>`).join('');
+            return `<article class="card">
+                <div class="flex-apart"><h3>${escaparHTML(w.title)}</h3><span class="badge" style="background:rgba(56,189,248,.2);color:var(--accent)">${w.required === false ? 'Optativo' : 'Obligatorio'}</span></div>
+                <p class="text-muted">Asignado: ${escaparHTML(w.assignedDate || '—')} · Entrega: ${escaparHTML(w.dueDate || 'Sin fecha')} · ${escaparHTML(w.mode || 'Individual')}</p>
+                ${linkedClass ? `<p class="text-muted">Vinculado a clase del ${escaparHTML(linkedClass.date || '—')}</p>` : ''}
+                ${w.description ? `<p style="margin-top:8px;white-space:pre-wrap">${escaparHTML(w.description)}</p>` : ''}
+                ${w.notes ? `<p class="text-muted" style="margin-top:6px">${escaparHTML(w.notes)}</p>` : ''}
+                <p style="margin:10px 0;font-size:.85rem">${estadosEntrega.map(([key,label]) => `${label}: ${totals[key]}`).join(' · ')}</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-secondary" style="width:auto;padding:7px 10px;margin:0" onclick="abrirModalTrabajo('${w.id}')">Editar</button><button class="btn btn-danger" style="width:auto;padding:7px 10px;margin:0" onclick="eliminarTrabajo('${w.id}')">Eliminar</button></div>
+                <details><summary>Seguimiento individual (${assignedStudents.length})</summary>
+                    ${assignedStudents.length ? assignedStudents.map(s => {
+                        const delivery = deliveries[s.id] || { status: 'pendiente', notes: '' };
+                        return `<div style="border-top:1px solid var(--border);padding:9px 0"><strong>${escaparHTML(s.name)}</strong>
+                            <label>Estado</label><select onchange="actualizarEntrega('${w.id}','${s.id}','status',this.value)">${statusOptions(delivery.status)}</select>
+                            <label>Observación individual</label><input value="${escaparHTML(delivery.notes || '')}" placeholder="Comentario sobre la entrega" onchange="actualizarEntrega('${w.id}','${s.id}','notes',this.value)">
+                        </div>`;
+                    }).join('') : '<p class="text-muted">Agregá alumnos al curso para hacer seguimiento.</p>'}
+                </details>
+            </article>`;
+        }).join('');
+    }
+
+    function eliminarClase(classId) {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+        if(confirm('¿Estás seguro de eliminar esta clase? Se moverá a la papelera.')) {
+            let eliminada = c.classes.find(x => x.id === classId);
+            c.classes = c.classes.filter(x => x.id !== classId);
+            if(eliminada) {
+                if(!db.trashClasses) db.trashClasses = [];
+                db.trashClasses.push({ courseId: activeCourseId, data: eliminada, date: new Date().toISOString() });
+            }
+            persistir();
+            renderClasesCurso();
+        }
+    }
+
+    function editarClase(classId) {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+        let cl = c.classes.find(x => x.id === classId);
+        if(!cl) return;
+        iniciarNuevaClase(cl);
+    }
+
+    function verFichaAlumno(studentId) {
+        activeStudentId = studentId;
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+        let s = c.students.find(x => x.id === studentId);
+        if(!s) return;
+
+        document.getElementById('st-name').innerText = s.name;
+        document.getElementById('st-meta').innerText = `Fecha de alta: ${s.altaDate ? s.altaDate.split('T')[0] : 'N/D'}`;
+        document.getElementById('st-perf-range').value = s.performance || 5;
+        document.getElementById('st-perf-val').innerText = s.performance || 5;
+        document.getElementById('st-obs-input').value = s.obs || '';
+
+        let stats = calcularStatsAlumno(c, s.id);
+        
+        let statsGrid = `
+            <div style="background:var(--bg-input); padding:10px; border-radius:8px;">Presentes: <strong>${stats.presentes}</strong></div>
+            <div style="background:var(--bg-input); padding:10px; border-radius:8px;">Ausentes: <strong>${stats.ausentes}</strong></div>
+            <div style="background:var(--bg-input); padding:10px; border-radius:8px;">Asistencia: <strong>${stats.asistenciaPct}%</strong></div>
+            <div style="background:var(--bg-input); padding:10px; border-radius:8px;">Part. Prom: <strong>${stats.partPromedio}</strong></div>
+        `;
+        document.getElementById('st-stats-grid').innerHTML = statsGrid;
+
+        let badgesHtml = '';
+        stats.historialPart.forEach(p => {
+            badgesHtml += `<span>${p}</span>`;
+        });
+        document.getElementById('st-history-badges').innerHTML = badgesHtml || '<span class="text-muted">Sin registros aún</span>';
+
+        let histClassesHtml = '';
+        let classesSorted = [...c.classes].sort((a,b) => new Date(b.date) - new Date(a.date));
+        classesSorted.forEach(cl => {
+            let rec = cl.records ? cl.records[s.id] : null;
+            if(rec) {
+                histClassesHtml += `
+                    <div style="background:var(--bg-input); padding:10px; border-radius:8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                        <span>${cl.date}</span>
+                        <div>
+                            <span class="badge ${rec.present?'attendance-present':'attendance-absent'}">${rec.present?'Presente':'Ausente'}</span>
+                            <span class="badge" style="background:rgba(56,189,248,0.2); color:var(--accent);">${rec.participation}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+        document.getElementById('st-classes-history').innerHTML = histClassesHtml || '<span class="text-muted">Sin clases registradas</span>';
+        renderTrabajosAlumno(c, s);
+        renderCalificacionesPeriodicas(c, s);
+
+        irA('view-student-detail');
+    }
+
+    function actualizarRendimientoAlumno(val) {
+        document.getElementById('st-perf-val').innerText = val;
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let s = c ? c.students.find(x => x.id === activeStudentId) : null;
+        if(s) {
+            s.performance = parseInt(val);
+            persistir();
+        }
+    }
+
+    function guardarObservacionesAlumno(val) {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let s = c ? c.students.find(x => x.id === activeStudentId) : null;
+        if(s) {
+            s.obs = val.trim();
+            persistir();
+        }
+    }
+
+    function eliminarAlumnoActual() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        if(!c) return;
+        if(confirm('¿Estás seguro de quitar este alumno del curso? Podrás recuperarlo desde la papelera con su historial.')) {
+            let alumnoEliminado = c.students.find(x => x.id === activeStudentId);
+            c.students = c.students.filter(x => x.id !== activeStudentId);
+
+            if(alumnoEliminado) {
+                if(!db.trashStudents) db.trashStudents = [];
+                db.trashStudents.push({ courseId: activeCourseId, data: alumnoEliminado, date: new Date().toISOString() });
+            }
+
+            persistir();
+            irA('view-course-detail');
+        }
+    }
+
+    const partValores = { '🔥': 5, '👍': 4, '➖': 3, '😶': 2, '🚫': 1 };
+    const valoresInverso = { 5: '🔥', 4: '👍', 3: '➖', 2: '😶', 1: '🚫' };
+
+    function calcularStatsAlumno(curso, studentId) {
+        let totalClases = curso.classes ? curso.classes.length : 0;
+        if(totalClases === 0) return { presentes: 0, ausentes: 0, asistenciaPct: 0, partPromedio: 'N/A', historialPart: [] };
+
+        let presentes = 0, ausentes = 0;
+        let sumaPart = 0, countPart = 0;
+        let historialPart = [];
+
+        let classesSorted = [...curso.classes].sort((a,b) => new Date(a.date) - new Date(b.date));
+
+        classesSorted.forEach(cl => {
+            let rec = cl.records ? cl.records[studentId] : null;
+            if(rec) {
+                if(rec.present) presentes++; else ausentes++;
+                if(rec.participation && partValores[rec.participation] !== undefined) {
+                    sumaPart += partValores[rec.participation];
+                    countPart++;
+                }
+                historialPart.push(rec.participation || '➖');
+            }
+        });
+
+        let clasesConRegistro = presentes + ausentes;
+        let asistenciaPct = clasesConRegistro > 0 ? Math.round((presentes / clasesConRegistro) * 100) : 0;
+        let partPromNum = countPart > 0 ? Math.round(sumaPart / countPart) : 3;
+        let partPromedioSimbolo = valoresInverso[Math.round(partPromNum)] || '➖';
+
+        return {
+            presentes,
+            ausentes,
+            asistenciaPct,
+            partPromedio: partPromedioSimbolo,
+            historialPart,
+            sumaPartPura: sumaPart,
+            countPartPura: countPart
+        };
+    }
+
+    function renderEstadisticasCurso() {
+        let c = db.courses.find(x => x.id === activeCourseId);
+        let container = document.getElementById('stats-container');
+        if(!container || !c) return;
+
+        if(!c.students || c.students.length === 0 || !c.classes || c.classes.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No hay suficientes datos para calcular estadísticas.</div>`;
+            return;
+        }
+
+        let totalClases = c.classes.length;
+        let sumaAsistPct = 0;
+        let statsAlumnos = c.students.map(s => {
+            let st = calcularStatsAlumno(c, s.id);
+            sumaAsistPct += st.asistenciaPct;
+            let promNum = st.countPartPura > 0 ? (st.sumaPartPura / st.countPartPura) : 0;
+            return { name: s.name, ...st, promNum };
+        });
+
+        let promedioAsistenciaCurso = Math.round(sumaAsistPct / c.students.length);
+        let masAusencias = [...statsAlumnos].sort((a,b) => a.presentes - b.presentes)[0];
+        let mejorAlumnoPart = [...statsAlumnos].sort((a,b) => b.promNum - a.promNum)[0];
+        let riesgoInasistencia = statsAlumnos.filter(s => s.asistenciaPct < 75);
+
+        let asistenciaPorMes = {};
+        c.classes.forEach(cl => {
+            let mesAnio = cl.date ? cl.date.substring(0, 7) : 'Desconocido';
+            if(!asistenciaPorMes[mesAnio]) asistenciaPorMes[mesAnio] = { dictadas: 0, totalPresentes: 0, totalAlumnosPosibles: 0 };
+            asistenciaPorMes[mesAnio].dictadas++;
+            let pres = Object.values(cl.records || {}).filter(r => r.present).length;
+            let tot = Object.values(cl.records || {}).length;
+            asistenciaPorMes[mesAnio].totalPresentes += pres;
+            asistenciaPorMes[mesAnio].totalAlumnosPosibles += tot;
+        });
+
+        let mesHtml = '';
+        Object.keys(asistenciaPorMes).sort().forEach(mes => {
+            let info = asistenciaPorMes[mes];
+            let pct = info.totalAlumnosPosibles > 0 ? Math.round((info.totalPresentes / info.totalAlumnosPosibles) * 100) : 0;
+            mesHtml += `<p>• <strong>${mes}</strong>: ${pct}% asistencia (${info.dictadas} clases dictadas)</p>`;
+        });
+
+        let html = `
+            <div class="card">
+                <h3>📈 Indicadores Generales</h3>
+                <p>📅 Clases dictadas: <strong>${totalClases}</strong></p>
+                <p>👥 Promedio general de asistencia: <strong>${promedioAsistenciaCurso}%</strong></p>
+            </div>
+
+            <div class="card">
+                <h3>⭐ Destacados del Curso</h3>
+                <p>🏆 <strong>Mejor alumno (Participación):</strong> ${mejorAlumnoPart ? escaparHTML(mejorAlumnoPart.name) : 'N/A'}</p>
+                <p>⚠️ <strong>Alumno con más ausencias:</strong> ${masAusencias ? escaparHTML(masAusencias.name) + ` (${masAusencias.ausentes} ausencias)` : 'N/A'}</p>
+            </div>
+
+            <div class="card">
+                <h3>📊 Asistencia Mensual y Evolución</h3>
+                ${mesHtml || '<p class="text-muted">Sin registros mensuales suficientes.</p>'}
+            </div>
+
+            <div class="card">
+                <h3>⚠️ Alumnos en Riesgo de Inasistencia (&lt; 75%)</h3>
+                ${riesgoInasistencia.length > 0 ? riesgoInasistencia.map(x => `<p style="color:var(--red);">• ${escaparHTML(x.name)} (${x.asistenciaPct}%)</p>`).join('') : '<p class="text-muted">Ningún alumno en riesgo.</p>'}
+            </div>
+        `;
+        container.innerHTML = html;
+    }
+
+    function exportarCSV() {
+        if(!db.courses || db.courses.length === 0) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+
+        const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        let csvContent = "\uFEFF";
+        csvContent += "Tipo,Curso,Anio,Division,Materia,Dato1,Dato2,Dato3\r\n";
+
+        db.courses.forEach(c => {
+            csvContent += ["Curso",c.name,c.year,c.division,c.subject,`Turno: ${c.shift}`,`Alumnos: ${c.students ? c.students.length : 0}`,`Clases: ${c.classes ? c.classes.length : 0}`].map(csvCell).join(',') + "\r\n";
+            if(c.students) {
+                c.students.forEach(s => {
+                    let stats = calcularStatsAlumno(c, s.id);
+                    csvContent += ["Alumno",c.name,c.year,c.division,c.subject,s.name,`Asistencia: ${stats.asistenciaPct}%`,`Rendimiento: ${s.performance || 5}`].map(csvCell).join(',') + "\r\n";
+                });
+            }
+            if(c.classes) {
+                c.classes.forEach(cl => {
+                    let presentes = Object.values(cl.records || {}).filter(r => r.present).length;
+                    let ausentes = Object.values(cl.records || {}).length - presentes;
+                    csvContent += ["Clase",c.name,c.year,c.division,c.subject,`Fecha: ${cl.date}`,`Presentes: ${presentes}`,`Ausentes: ${ausentes}`].map(csvCell).join(',') + "\r\n";
+                });
+            }
+        });
+
+        let encodedUri = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Cuaderno_Docente_Exportacion_${fechaLocalISO()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(encodedUri);
+    }
+
+    function verPapelera() {
+        let container = document.getElementById('trash-list');
+        if(!container) return;
+
+        let hasItems = (db.trash && db.trash.length > 0) || 
+                       (db.trashStudents && db.trashStudents.length > 0) || 
+                       (db.trashClasses && db.trashClasses.length > 0);
+
+        if(!hasItems) {
+            container.innerHTML = `<p class="text-muted">La papelera está vacía.</p>`;
+        } else {
+            let html = '';
+            if(db.trash && db.trash.length > 0) {
+                html += `<h4>Cursos</h4>`;
+                db.trash.forEach((item, index) => {
+                    html += `
+                        <div style="background:var(--bg-input); padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <span>Curso: <strong>${escaparHTML(item.data.name)}</strong></span>
+                            <button class="btn btn-success" style="width:auto; padding:6px 10px; margin:0;" onclick="restaurarItemTrash('course', ${index})">Restaurar</button>
+                        </div>
+                    `;
+                });
+            }
+
+            if(db.trashStudents && db.trashStudents.length > 0) {
+                html += `<h4 style="margin-top:12px;">Alumnos</h4>`;
+                db.trashStudents.forEach((item, index) => {
+                    html += `
+                        <div style="background:var(--bg-input); padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <span>Alumno: <strong>${escaparHTML(item.data.name)}</strong></span>
+                            <button class="btn btn-success" style="width:auto; padding:6px 10px; margin:0;" onclick="restaurarItemTrash('student', ${index})">Restaurar</button>
+                        </div>
+                    `;
+                });
+            }
+
+            if(db.trashClasses && db.trashClasses.length > 0) {
+                html += `<h4 style="margin-top:12px;">Clases</h4>`;
+                db.trashClasses.forEach((item, index) => {
+                    html += `
+                        <div style="background:var(--bg-input); padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <span>Clase del: <strong>${escaparHTML(item.data.date)}</strong></span>
+                            <button class="btn btn-success" style="width:auto; padding:6px 10px; margin:0;" onclick="restaurarItemTrash('class', ${index})">Restaurar</button>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+        abrirModal('modal-trash');
+    }
+
+    function restaurarItemTrash(tipo, index) {
+        if(tipo === 'course') {
+            let item = db.trash.splice(index, 1)[0];
+            if(item && item.data) db.courses.push(item.data);
+        } else if(tipo === 'student') {
+            let item = db.trashStudents.splice(index, 1)[0];
+            if(item && item.data) {
+                let cursoDestino = db.courses.find(x => x.id === item.courseId);
+                if(cursoDestino) {
+                    if(!cursoDestino.students) cursoDestino.students = [];
+                    cursoDestino.students.push(item.data);
+                    cursoDestino.students = ordenarAlumnosLista(cursoDestino.students);
+                } else {
+                    alert('El curso original de este alumno ya no existe.');
+                }
+            }
+        } else if(tipo === 'class') {
+            let item = db.trashClasses.splice(index, 1)[0];
+            if(item && item.data) {
+                let cursoDestino = db.courses.find(x => x.id === item.courseId);
+                if(cursoDestino) {
+                    if(!cursoDestino.classes) cursoDestino.classes = [];
+                    cursoDestino.classes.push(item.data);
+                    cursoDestino.classes.sort((a, b) => new Date(a.date) - new Date(b.date));
+                } else {
+                    alert('El curso original de esta clase ya no existe.');
+                }
+            }
+        }
+        persistir();
+        verPapelera();
+        renderCursos();
+    }
+
+    function sincronizarGoogleDrive(accion) {
+        alert(`[Estructura Preparada para Google Drive]\n\nAcción: ${accion === 'subir' ? 'Subir cambios' : 'Descargar cambios'}.\n\nNota: Utiliza los botones de Exportar/Importar Respaldo para gestionar tus archivos JSON.`);
+    }
+
+    function verificarCierreInesperado() {
+        try {
+            let temp = localStorage.getItem('cuaderno_docente_clase_pendiente') || sessionStorage.getItem('temp_class_session');
+            if(temp) {
+                let parsed = JSON.parse(temp);
+                if(parsed && parsed.activeCourseId && parsed.activeClassSession) {
+                    if(confirm("Se encontró una clase sin finalizar. ¿Desea recuperarla?")) {
+                        activeCourseId = parsed.activeCourseId;
+                        activeClassSession = parsed.activeClassSession;
+                        document.getElementById('class-date-input').value = activeClassSession.date || fechaLocalISO();
+                        document.querySelectorAll('[data-class-field]').forEach(input => {
+                            input.value = activeClassSession[input.dataset.classField] || '';
+                        });
+                        renderizarPantallaClase();
+                        irA('view-class-session');
+                    } else {
+                        localStorage.removeItem('cuaderno_docente_clase_pendiente');
+                        sessionStorage.removeItem('temp_class_session');
+                    }
+                }
+            }
+        } catch(e) {}
+    }
+
+    verificarCierreInesperado();
+    renderCursos();
+    actualizarUIUltimoRespaldo();
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(error => console.error('No se pudo iniciar el modo offline:', error));
+        });
+    }
+</script>
+</body>
+</html>
