@@ -371,6 +371,7 @@
             <button class="btn btn-secondary" id="tab-btn-alumnos" onclick="cambiarTabCurso('alumnos')" style="flex:1 1 40%;width:auto;margin:0;">👥 Alumnos</button>
             <button class="btn btn-secondary" id="tab-btn-clases" onclick="cambiarTabCurso('clases')" style="flex:1 1 40%;width:auto;margin:0;">📅 Clases</button>
             <button class="btn btn-secondary" id="tab-btn-trabajos" onclick="cambiarTabCurso('trabajos')" style="flex:1 1 40%;width:auto;margin:0;">📚 Trabajos</button>
+            <button class="btn btn-secondary" id="tab-btn-evaluaciones" onclick="cambiarTabCurso('evaluaciones')" style="flex:1 1 40%;width:auto;margin:0;">📝 Evaluaciones</button>
             <button class="btn btn-secondary" id="tab-btn-stats" onclick="cambiarTabCurso('stats')" style="flex:1 1 40%;width:auto;margin:0;">📊 Estadísticas</button>
         </div>
 
@@ -396,6 +397,14 @@
                 <button class="btn btn-primary" style="width:auto;padding:8px 12px;margin:0;" onclick="abrirModalTrabajo()">+ Nuevo trabajo</button>
             </div>
             <div id="assignments-list"></div>
+        </div>
+
+        <div id="tab-evaluaciones" class="course-tab-content" style="display:none;">
+            <div class="flex-apart" style="margin-bottom:10px;">
+                <h3>Evaluaciones</h3>
+                <button class="btn btn-primary" style="width:auto;padding:8px 12px;margin:0;" onclick="abrirModalEvaluacion()">+ Nueva evaluación</button>
+            </div>
+            <div id="evaluations-list"></div>
         </div>
 
         <!-- CONTENIDO PESTAÑA ESTADÍSTICAS -->
@@ -466,6 +475,11 @@
         <div class="card">
             <h3>📚 Trabajos asignados</h3>
             <div id="st-assignments-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>📝 Evaluaciones</h3>
+            <div id="st-evaluations-list"></div>
         </div>
 
         <div class="card">
@@ -554,6 +568,27 @@
         <label>Asignación de alumnos</label><div id="assignment-students" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px"></div>
         <button class="btn btn-primary" style="margin-top:12px;" onclick="guardarTrabajo()">Guardar trabajo</button>
         <button class="btn btn-secondary" onclick="cerrarModal('modal-assignment')">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal Evaluación -->
+<div id="modal-evaluation" class="modal">
+    <div class="modal-content">
+        <h3 id="modal-evaluation-title">Nueva evaluación</h3>
+        <input type="hidden" id="evaluation-id-edit">
+        <label>Título</label><input id="e-title" type="text" maxlength="120" placeholder="Ej.: Evaluación de unidad">
+        <label>Contenidos evaluados</label><textarea id="e-contents" rows="3"></textarea>
+        <label>Fecha</label><input id="e-date" type="date">
+        <label>Modalidad</label><select id="e-mode"><option>Escrita</option><option>Oral</option><option>Práctica</option><option>Proyecto</option><option>Integradora</option><option>Otra</option></select>
+        <label>Período académico</label><select id="e-period"></select>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text-main)"><input id="e-is-recovery" type="checkbox" onchange="toggleCamposRecuperatorio()" style="width:auto;margin:0">Es instancia de recuperación</label>
+        <div id="evaluation-recovery-fields" style="display:none">
+            <label>Evaluación original (opcional)</label><select id="e-recovery-of"><option value="">Sin vincular</option></select>
+        </div>
+        <label>Observaciones generales</label><textarea id="e-notes" rows="2"></textarea>
+        <p class="text-muted">La calificación es de texto libre para admitir escalas numéricas o cualitativas. Se carga por alumno después de guardar.</p>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="guardarEvaluacion()">Guardar evaluación</button>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-evaluation')">Cancelar</button>
     </div>
 </div>
 
@@ -763,7 +798,7 @@
                 }
 
                 if (Array.isArray(payload)) payload = { courses: payload };
-                if (!payload || !Array.isArray(payload.courses) || payload.courses.some(c => !c || typeof c !== 'object' || !Array.isArray(c.students || []) || !Array.isArray(c.classes || []))) {
+                if (!payload || !Array.isArray(payload.courses) || payload.courses.some(c => !c || typeof c !== 'object' || !Array.isArray(c.students || []) || !Array.isArray(c.classes || []) || !Array.isArray(c.assignments || []) || !Array.isArray(c.evaluations || []))) {
                     throw new Error('Estructura de respaldo no válida');
                 }
 
@@ -959,6 +994,7 @@
         document.getElementById('detail-course-subtitle').innerText = `Materia: ${c.subject} | Turno: ${c.shift}`;
         document.getElementById('detail-course-obs').innerText = c.obs ? `Observaciones: ${c.obs}` : '';
         if (!Array.isArray(c.assignments)) c.assignments = [];
+        if (!Array.isArray(c.evaluations)) c.evaluations = [];
         if (!Array.isArray(c.classes)) c.classes = [];
         if (!Array.isArray(c.students)) c.students = [];
 
@@ -1001,6 +1037,7 @@
         document.getElementById(`tab-btn-alumnos`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-clases`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-trabajos`).style.background = 'var(--border)';
+        document.getElementById(`tab-btn-evaluaciones`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-stats`).style.background = 'var(--border)';
 
         let targetTab = document.getElementById(`tab-${tab}`);
@@ -1014,6 +1051,7 @@
         if(tab === 'alumnos') renderAlumnos();
         if(tab === 'clases') renderClasesCurso();
         if(tab === 'trabajos') renderTrabajosCurso();
+        if(tab === 'evaluaciones') renderEvaluacionesCurso();
         if(tab === 'stats') renderEstadisticasCurso();
     }
 
@@ -1493,6 +1531,146 @@
         }).join('');
     }
 
+    function alumnosEvaluacion(curso, evaluacion) {
+        const ids = Array.isArray(evaluacion.studentIds) ? evaluacion.studentIds : Object.keys(evaluacion.scores || {});
+        return (curso.students || []).filter(student => ids.includes(student.id));
+    }
+
+    function opcionesPeriodoCurso(curso) {
+        const type = curso.periodType === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
+        const count = type === 'cuatrimestral' ? 2 : 3;
+        const name = type === 'cuatrimestral' ? 'cuatrimestre' : 'trimestre';
+        const options = [`<option value="">Sin asociar</option>`];
+        for (let i = 1; i <= count; i++) {
+            const ordinal = i === 1 ? '1.er' : `${i}.°`;
+            options.push(`<option value="${type}-${i}">${ordinal} ${name}</option>`);
+        }
+        return options.join('');
+    }
+
+    function abrirModalEvaluacion(id = null) {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        if (!curso) return;
+        if (!Array.isArray(curso.evaluations)) curso.evaluations = [];
+        const evaluation = curso.evaluations.find(item => item.id === id);
+        document.getElementById('modal-evaluation-title').innerText = evaluation ? 'Editar evaluación' : 'Nueva evaluación';
+        document.getElementById('evaluation-id-edit').value = evaluation?.id || '';
+        document.getElementById('e-title').value = evaluation?.title || '';
+        document.getElementById('e-contents').value = evaluation?.contents || '';
+        document.getElementById('e-date').value = evaluation?.date || fechaLocalISO();
+        document.getElementById('e-mode').value = evaluation?.mode || 'Escrita';
+        document.getElementById('e-period').innerHTML = opcionesPeriodoCurso(curso);
+        document.getElementById('e-period').value = evaluation?.period || '';
+        document.getElementById('e-is-recovery').checked = Boolean(evaluation?.isRecovery);
+        const recoverySelect = document.getElementById('e-recovery-of');
+        const originals = curso.evaluations.filter(item => !item.isRecovery && item.id !== evaluation?.id);
+        recoverySelect.innerHTML = '<option value="">Sin vincular</option>' + originals.map(item => `<option value="${escaparHTML(item.id)}">${escaparHTML(item.title)} · ${escaparHTML(item.date || 'sin fecha')}</option>`).join('');
+        recoverySelect.value = evaluation?.recoveryOf || '';
+        document.getElementById('e-notes').value = evaluation?.notes || '';
+        toggleCamposRecuperatorio();
+        abrirModal('modal-evaluation');
+    }
+
+    function toggleCamposRecuperatorio() {
+        const checkbox = document.getElementById('e-is-recovery');
+        const fields = document.getElementById('evaluation-recovery-fields');
+        if (checkbox && fields) fields.style.display = checkbox.checked ? 'block' : 'none';
+    }
+
+    function guardarEvaluacion() {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        if (!curso) return;
+        const id = document.getElementById('evaluation-id-edit').value;
+        const previous = (curso.evaluations || []).find(item => item.id === id);
+        const title = document.getElementById('e-title').value.trim();
+        const date = document.getElementById('e-date').value;
+        const isRecovery = document.getElementById('e-is-recovery').checked;
+        const recoveryOf = isRecovery ? (document.getElementById('e-recovery-of').value || null) : null;
+        if (!title || !date) { alert('Ingresá el título y la fecha de la evaluación.'); return; }
+        if (isRecovery && recoveryOf === id) { alert('Una evaluación no puede ser su propio recuperatorio.'); return; }
+        if (!Array.isArray(curso.evaluations)) curso.evaluations = [];
+        const studentIds = previous?.studentIds || (previous ? Object.keys(previous.scores || {}) : (curso.students || []).map(student => student.id));
+        const evaluation = {
+            ...(previous || {}), id: id || `ev_${Date.now()}`, title,
+            contents: document.getElementById('e-contents').value.trim(),
+            date, mode: document.getElementById('e-mode').value,
+            period: document.getElementById('e-period').value || null,
+            isRecovery, recoveryOf,
+            notes: document.getElementById('e-notes').value.trim(),
+            studentIds, scores: previous?.scores || {}
+        };
+        studentIds.forEach(studentId => {
+            if (!evaluation.scores[studentId]) evaluation.scores[studentId] = { grade: '', notes: '' };
+        });
+        if (previous) curso.evaluations[curso.evaluations.indexOf(previous)] = evaluation;
+        else curso.evaluations.push(evaluation);
+        persistir(); cerrarModal('modal-evaluation'); renderEvaluacionesCurso();
+    }
+
+    function actualizarNotaEvaluacion(evaluationId, studentId, field, value) {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        const evaluation = curso?.evaluations?.find(item => item.id === evaluationId);
+        if (!evaluation) return;
+        if (!evaluation.scores) evaluation.scores = {};
+        if (!evaluation.scores[studentId]) evaluation.scores[studentId] = { grade: '', notes: '' };
+        evaluation.scores[studentId][field] = value;
+        persistir();
+    }
+
+    function eliminarEvaluacion(evaluationId) {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        if (!curso || !confirm('¿Eliminar esta evaluación y sus calificaciones?')) return;
+        curso.evaluations = (curso.evaluations || []).filter(item => item.id !== evaluationId);
+        persistir(); renderEvaluacionesCurso();
+    }
+
+    function renderEvaluacionesCurso() {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        const container = document.getElementById('evaluations-list');
+        if (!container || !curso) return;
+        const evaluations = [...(curso.evaluations || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (!evaluations.length) { container.innerHTML = '<div class="card text-muted">Todavía no hay evaluaciones registradas.</div>'; return; }
+        container.innerHTML = evaluations.map(evaluation => {
+            const students = alumnosEvaluacion(curso, evaluation);
+            const original = curso.evaluations.find(item => item.id === evaluation.recoveryOf);
+            const period = evaluation.period ? evaluation.period.replace('-', ' ') : 'Sin período asociado';
+            return `<article class="card">
+                <div class="flex-apart"><h3>${escaparHTML(evaluation.title)}</h3><span class="badge" style="background:rgba(56,189,248,.2);color:var(--accent)">${evaluation.isRecovery ? 'Recuperatorio' : 'Evaluación'}</span></div>
+                <p class="text-muted">${escaparHTML(evaluation.date || 'Sin fecha')} · ${escaparHTML(evaluation.mode || 'Sin modalidad')} · ${escaparHTML(period)}</p>
+                ${evaluation.isRecovery && original ? `<p class="text-muted">Recupera: ${escaparHTML(original.title)}</p>` : ''}
+                ${evaluation.contents ? `<p><strong>Contenidos:</strong> ${escaparHTML(evaluation.contents)}</p>` : ''}
+                ${evaluation.notes ? `<p class="text-muted">${escaparHTML(evaluation.notes)}</p>` : ''}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn btn-secondary" style="width:auto;padding:7px 10px;margin:0" onclick="abrirModalEvaluacion('${evaluation.id}')">Editar</button><button class="btn btn-danger" style="width:auto;padding:7px 10px;margin:0" onclick="eliminarEvaluacion('${evaluation.id}')">Eliminar</button></div>
+                <details><summary>Calificaciones por alumno (${students.length})</summary>
+                    ${students.length ? students.map(student => {
+                        const score = evaluation.scores?.[student.id] || { grade: '', notes: '' };
+                        return `<div style="border-top:1px solid var(--border);padding:9px 0"><strong>${escaparHTML(student.name)}</strong>
+                            <label>Calificación (numérica o cualitativa)</label><input type="text" maxlength="80" value="${escaparHTML(score.grade || '')}" placeholder="Ej.: 8, A, En proceso" onchange="actualizarNotaEvaluacion('${evaluation.id}','${student.id}','grade',this.value)">
+                            <label>Observación individual</label><textarea rows="2" maxlength="1000" onchange="actualizarNotaEvaluacion('${evaluation.id}','${student.id}','notes',this.value)" placeholder="Devolución o comentario">${escaparHTML(score.notes || '')}</textarea>
+                        </div>`;
+                    }).join('') : '<p class="text-muted">No había alumnos inscritos al crear esta evaluación.</p>'}
+                </details>
+            </article>`;
+        }).join('');
+    }
+
+    function renderEvaluacionesAlumno(curso, alumno) {
+        const container = document.getElementById('st-evaluations-list');
+        if (!container) return;
+        const evaluations = [...(curso.evaluations || [])].filter(item => alumnosEvaluacion(curso, item).some(student => student.id === alumno.id)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (!evaluations.length) { container.innerHTML = '<p class="text-muted">No hay evaluaciones registradas para este alumno.</p>'; return; }
+        container.innerHTML = evaluations.map(evaluation => {
+            const score = evaluation.scores?.[alumno.id] || {};
+            const original = curso.evaluations.find(item => item.id === evaluation.recoveryOf);
+            return `<div style="border-top:1px solid var(--border);padding:10px 0"><strong>${escaparHTML(evaluation.title)}</strong>
+                <p class="text-muted">${escaparHTML(evaluation.date || 'Sin fecha')} · ${evaluation.isRecovery ? 'Recuperatorio' : 'Evaluación'} · ${escaparHTML(evaluation.mode || '')}${original ? ` · Recupera: ${escaparHTML(original.title)}` : ''}</p>
+                ${evaluation.contents ? `<p>${escaparHTML(evaluation.contents)}</p>` : ''}
+                <label>Calificación (numérica o cualitativa)</label><input type="text" maxlength="80" value="${escaparHTML(score.grade || '')}" placeholder="Ej.: 8, A, En proceso" onchange="actualizarNotaEvaluacion('${evaluation.id}','${alumno.id}','grade',this.value)">
+                <label>Observación individual</label><textarea rows="2" maxlength="1000" placeholder="Devolución o comentario" onchange="actualizarNotaEvaluacion('${evaluation.id}','${alumno.id}','notes',this.value)">${escaparHTML(score.notes || '')}</textarea>
+            </div>`;
+        }).join('');
+    }
+
     function renderCalificacionesPeriodicas(curso, alumno) {
         const type = curso.periodType === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
         const selector = document.getElementById('st-period-type');
@@ -1642,6 +1820,7 @@
         });
         document.getElementById('st-classes-history').innerHTML = histClassesHtml || '<span class="text-muted">Sin clases registradas</span>';
         renderTrabajosAlumno(c, s);
+        renderEvaluacionesAlumno(c, s);
         renderCalificacionesPeriodicas(c, s);
 
         irA('view-student-detail');
@@ -1823,6 +2002,7 @@
             const stats = calcularStatsAlumno(curso, student.id);
             const totalRegistros = stats.presentes + stats.ausentes;
             const trabajos = (curso.assignments || []).filter(w => alumnosAsignadosTrabajo(curso, w).some(s => s.id === student.id));
+            const evaluaciones = (curso.evaluations || []).filter(item => alumnosEvaluacion(curso, item).some(s => s.id === student.id));
             const workHtml = trabajos.length ? trabajos.map(work => {
                 const delivery = work.deliveries?.[student.id] || {};
                 const status = statusLabels[delivery.status] || 'Pendiente';
@@ -1833,6 +2013,12 @@
                 ].filter(Boolean).join('<br>');
                 return `<li><strong>${htmlText(work.title)}</strong> — ${status}${work.dueDate ? ` (entrega: ${htmlText(work.dueDate)})` : ''}${extra ? `<br>${extra}` : ''}</li>`;
             }).join('') : '<li class="muted">Sin trabajos asignados registrados.</li>';
+            const evaluationHtml = evaluaciones.length ? evaluaciones.map(item => {
+                const score = item.scores?.[student.id] || {};
+                const original = curso.evaluations.find(originalItem => originalItem.id === item.recoveryOf);
+                const description = score.notes ? ` — ${htmlText(score.notes).replace(/\n/g, '<br>')}` : '';
+                return `<li><strong>${htmlText(item.title)}</strong> · ${htmlText(item.date || 'Sin fecha')}${item.isRecovery ? ' · Recuperatorio' : ''}${original ? ` de ${htmlText(original.title)}` : ''}<br>Calificación: ${htmlText(score.grade || 'Sin calificación registrada')}${description}</li>`;
+            }).join('') : '<li class="muted">Sin evaluaciones registradas.</li>';
             const periodGrades = student.periodGrades || {};
             const periodHtml = Array.from({ length: periodCount }, (_, i) => {
                 const key = `${periodType}-${i + 1}`;
@@ -1849,6 +2035,7 @@
                 <p><strong>Calificaciones intermedias (${periodType}):</strong> ${periodHtml}</p>
                 <p><strong>Observaciones del alumno:</strong> ${student.obs ? htmlText(student.obs).replace(/\n/g, '<br>') : '<span class="muted">Sin observaciones registradas.</span>'}</p>
                 <p><strong>Trabajos y entregas:</strong></p><ul>${workHtml}</ul>
+                <p><strong>Evaluaciones y recuperatorios:</strong></p><ul>${evaluationHtml}</ul>
             </article>`;
         }).join('') : '<p class="muted">No hay alumnos registrados en este curso.</p>';
 
@@ -1887,6 +2074,22 @@
                     csvContent += ["Clase",c.name,c.year,c.division,c.subject,`Fecha: ${cl.date}`,`Presentes: ${presentes}`,`Ausentes: ${ausentes}`].map(csvCell).join(',') + "\r\n";
                 });
             }
+            (c.assignments || []).forEach(work => {
+                csvContent += ["Trabajo",c.name,c.year,c.division,c.subject,`Asignado: ${work.assignedDate || ''}`,work.title,work.description || ''].map(csvCell).join(',') + "\r\n";
+                alumnosAsignadosTrabajo(c, work).forEach(student => {
+                    const delivery = work.deliveries?.[student.id] || {};
+                    const status = estadosEntrega.find(([key]) => key === delivery.status)?.[1] || 'Pendiente';
+                    csvContent += ["Entrega",c.name,c.year,c.division,c.subject,`${student.name} · ${work.title}`,status,`${delivery.grade || ''}${delivery.teacherNote ? ` — ${delivery.teacherNote}` : ''}`].map(csvCell).join(',') + "\r\n";
+                });
+            });
+            (c.evaluations || []).forEach(evaluation => {
+                const tipo = evaluation.isRecovery ? 'Recuperatorio' : 'Evaluación';
+                csvContent += [tipo,c.name,c.year,c.division,c.subject,`Fecha: ${evaluation.date || ''}`,evaluation.title,evaluation.contents || ''].map(csvCell).join(',') + "\r\n";
+                alumnosEvaluacion(c, evaluation).forEach(student => {
+                    const score = evaluation.scores?.[student.id] || {};
+                    csvContent += ["Calificación",c.name,c.year,c.division,c.subject,`${student.name} · ${evaluation.title}`,score.grade || '',score.notes || ''].map(csvCell).join(',') + "\r\n";
+                });
+            });
         });
 
         let encodedUri = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
