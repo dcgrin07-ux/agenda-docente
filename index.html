@@ -271,6 +271,15 @@
         .attendance-toggle, .part-btn { border-radius:12px; }
         .badge { border-radius:999px; }
         details > summary { cursor:pointer; min-height:40px; padding:8px 0; }
+        .gradebook-wrap { overflow:auto; max-width:100%; border:1px solid var(--border); border-radius:12px; background:rgba(9,13,22,.8); }
+        .gradebook { width:100%; min-width:max-content; border-collapse:separate; border-spacing:0; font-size:.84rem; }
+        .gradebook th,.gradebook td { padding:8px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+        .gradebook thead th { position:sticky; top:0; z-index:2; min-width:130px; background:#102840; color:#f8fafc; }
+        .gradebook th:first-child,.gradebook td:first-child { position:sticky; left:0; z-index:1; min-width:165px; background:#172b42; }
+        .gradebook thead th:first-child { z-index:3; background:#0b2037; }
+        .gradebook td input { min-width:94px; margin:0; padding:9px; }
+        .gradebook .gradebook-student { font-weight:700; overflow-wrap:anywhere; }
+        .gradebook .text-muted { display:block; margin-top:5px; font-size:.75rem; }
         @media (max-width: 600px) {
             body { padding-bottom:calc(86px + env(safe-area-inset-bottom)); background-attachment:scroll; }
             header { padding:10px 12px; }
@@ -295,6 +304,10 @@
             .modal { padding:12px; }
             .modal-content { padding:16px; max-height:calc(100dvh - 24px); border-radius:18px; }
             .flex-apart { gap:8px; }
+            .gradebook { font-size:.78rem; }
+            .gradebook th,.gradebook td { padding:6px; }
+            .gradebook th:first-child,.gradebook td:first-child { min-width:135px; max-width:160px; }
+            .gradebook td input { min-width:82px; width:94px; }
         }
         @media (max-width: 380px) {
             .header-inner { gap:7px; }
@@ -372,6 +385,7 @@
             <button class="btn btn-secondary" id="tab-btn-clases" onclick="cambiarTabCurso('clases')" style="flex:1 1 40%;width:auto;margin:0;">📅 Clases</button>
             <button class="btn btn-secondary" id="tab-btn-trabajos" onclick="cambiarTabCurso('trabajos')" style="flex:1 1 40%;width:auto;margin:0;">📚 Trabajos</button>
             <button class="btn btn-secondary" id="tab-btn-evaluaciones" onclick="cambiarTabCurso('evaluaciones')" style="flex:1 1 40%;width:auto;margin:0;">📝 Evaluaciones</button>
+            <button class="btn btn-secondary" id="tab-btn-planilla" onclick="cambiarTabCurso('planilla')" style="flex:1 1 40%;width:auto;margin:0;">📊 Planilla</button>
             <button class="btn btn-secondary" id="tab-btn-stats" onclick="cambiarTabCurso('stats')" style="flex:1 1 40%;width:auto;margin:0;">📊 Estadísticas</button>
         </div>
 
@@ -405,6 +419,15 @@
                 <button class="btn btn-primary" style="width:auto;padding:8px 12px;margin:0;" onclick="abrirModalEvaluacion()">+ Nueva evaluación</button>
             </div>
             <div id="evaluations-list"></div>
+        </div>
+
+        <div id="tab-planilla" class="course-tab-content" style="display:none;">
+            <div class="flex-apart" style="margin-bottom:10px;">
+                <div><h3>Planilla de notas</h3><p id="gradebook-course-label" class="text-muted"></p></div>
+                <button class="btn btn-secondary" style="width:auto;padding:8px 12px;margin:0" onclick="cambiarTabCurso('alumnos')">Ver alumnos</button>
+            </div>
+            <p class="text-muted" style="margin-bottom:10px">Las calificaciones que cargues acá se actualizan también en la ficha del alumno, el trabajo o la evaluación correspondiente.</p>
+            <div id="gradebook-container"></div>
         </div>
 
         <!-- CONTENIDO PESTAÑA ESTADÍSTICAS -->
@@ -902,7 +925,10 @@
                         <span>👥 Alumnos: <strong>${totalAlumnos}</strong></span>
                         <span>📅 Clases dadas: <strong>${totalClases}</strong></span>
                     </div>
-                    <button class="btn btn-primary" style="margin:12px 0 0;padding:10px 14px" onclick="event.stopPropagation(); generarInformeCurso('${c.id}')">📄 Informe para suplente</button>
+                    <div class="btn-group" style="margin-top:12px;flex-wrap:wrap">
+                        <button class="btn btn-secondary" style="margin:0;flex:1 1 40%;min-width:145px" onclick="event.stopPropagation(); abrirPlanillaCurso('${c.id}')">📊 Planilla de notas</button>
+                        <button class="btn btn-primary" style="margin:0;flex:1 1 40%;min-width:145px" onclick="event.stopPropagation(); generarInformeCurso('${c.id}')">📄 Informe para suplente</button>
+                    </div>
                 </div>
             `;
         });
@@ -1038,6 +1064,7 @@
         document.getElementById(`tab-btn-clases`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-trabajos`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-evaluaciones`).style.background = 'var(--border)';
+        document.getElementById(`tab-btn-planilla`).style.background = 'var(--border)';
         document.getElementById(`tab-btn-stats`).style.background = 'var(--border)';
 
         let targetTab = document.getElementById(`tab-${tab}`);
@@ -1052,7 +1079,56 @@
         if(tab === 'clases') renderClasesCurso();
         if(tab === 'trabajos') renderTrabajosCurso();
         if(tab === 'evaluaciones') renderEvaluacionesCurso();
+        if(tab === 'planilla') renderPlanillaCurso();
         if(tab === 'stats') renderEstadisticasCurso();
+    }
+
+    function abrirPlanillaCurso(courseId) {
+        seleccionarCurso(courseId);
+        cambiarTabCurso('planilla');
+    }
+
+    function renderPlanillaCurso() {
+        const curso = db.courses.find(x => x.id === activeCourseId);
+        const container = document.getElementById('gradebook-container');
+        const label = document.getElementById('gradebook-course-label');
+        if (!container || !curso) return;
+        if (label) label.textContent = `${curso.name || ''} · ${curso.year || ''} ${curso.division || ''} · ${curso.subject || ''}`;
+        const type = curso.periodType === 'cuatrimestral' ? 'cuatrimestral' : 'trimestral';
+        const periodCount = type === 'cuatrimestral' ? 2 : 3;
+        const periodName = type === 'cuatrimestral' ? 'Cuatr.' : 'Trim.';
+        const columns = [];
+        for (let i = 1; i <= periodCount; i++) columns.push({ type:'period', key:`${type}-${i}`, title:`${periodName} ${i}` });
+        (curso.assignments || []).forEach(work => columns.push({ type:'work', item:work, title:`Trabajo: ${work.title}` }));
+        (curso.evaluations || []).forEach(evaluation => columns.push({ type:'evaluation', item:evaluation, title:`${evaluation.isRecovery ? 'Recup.' : 'Eval.'}: ${evaluation.title}` }));
+        if (!(curso.students || []).length) {
+            container.innerHTML = '<div class="card text-muted">Agregá alumnos al curso para completar su planilla de notas.</div>';
+            return;
+        }
+        const headers = columns.map(column => `<th title="${escaparHTML(column.title)}">${escaparHTML(column.title)}</th>`).join('');
+        const rows = curso.students.map(student => {
+            const cells = columns.map(column => {
+                if (column.type === 'period') {
+                    const grade = student.periodGrades?.[column.key] || '';
+                    return `<td><input type="text" maxlength="30" value="${escaparHTML(grade)}" placeholder="—" title="Calificación intermedia" aria-label="${escaparHTML(column.title)}: ${escaparHTML(student.name)}" onchange="guardarCalificacionPeriodo('${student.id}','${column.key}',this.value)"></td>`;
+                }
+                if (column.type === 'work') {
+                    const work = column.item;
+                    if (!alumnosAsignadosTrabajo(curso, work).some(item => item.id === student.id)) return '<td><span class="text-muted">No asignado</span></td>';
+                    const delivery = work.deliveries?.[student.id] || {};
+                    const status = estadosEntrega.find(([key]) => key === delivery.status)?.[1] || 'Pendiente';
+                    const hint = [status, delivery.teacherNote || delivery.notes || ''].filter(Boolean).join(' · ');
+                    return `<td><input type="text" maxlength="80" value="${escaparHTML(delivery.grade || '')}" placeholder="—" title="${escaparHTML(hint)}" aria-label="${escaparHTML(column.title)}: ${escaparHTML(student.name)}" onchange="actualizarEntrega('${work.id}','${student.id}','grade',this.value)"><span class="text-muted">${escaparHTML(status)}</span></td>`;
+                }
+                const evaluation = column.item;
+                if (!alumnosEvaluacion(curso, evaluation).some(item => item.id === student.id)) return '<td><span class="text-muted">No asignado</span></td>';
+                const score = evaluation.scores?.[student.id] || {};
+                const hint = score.notes || evaluation.notes || '';
+                return `<td><input type="text" maxlength="80" value="${escaparHTML(score.grade || '')}" placeholder="—" title="${escaparHTML(hint)}" aria-label="${escaparHTML(column.title)}: ${escaparHTML(student.name)}" onchange="actualizarNotaEvaluacion('${evaluation.id}','${student.id}','grade',this.value)"></td>`;
+            }).join('');
+            return `<tr><td class="gradebook-student">${escaparHTML(student.name)}</td>${cells}</tr>`;
+        }).join('');
+        container.innerHTML = `<div class="gradebook-wrap"><table class="gradebook"><thead><tr><th>Alumno</th>${headers || '<th>Sin notas cargadas todavía</th>'}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
     function ordenarAlumnosLista(studentList) {
